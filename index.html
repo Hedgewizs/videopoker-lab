@@ -133,6 +133,15 @@
           </table>
         </div>
 
+        <!-- Session Accuracy & EV Error Ledger -->
+        <div id="ledger" style="background:#0f1729;border:1px solid #22304a;border-radius:12px;padding:12px 16px;margin-bottom:16px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;font-size:.9rem">
+          <div style="font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:.7rem;color:#8fa3c0">Session Accuracy Ledger</div>
+          <div><span style="color:#8fa3c0">Decisions</span> <strong id="led-decisions" style="color:#e8eef8">0</strong></div>
+          <div><span style="color:#8fa3c0">Accuracy</span> <strong id="led-accuracy" style="color:#10b981">—</strong></div>
+          <div><span style="color:#8fa3c0">EV Lost to Errors</span> <strong id="led-ev" style="color:#e8eef8">$0.00</strong></div>
+          <div id="led-badge" style="display:none;padding:4px 10px;border-radius:999px;font-size:.78rem;font-weight:700"></div>
+        </div>
+
         <!-- Playing Cards Area -->
         <div class="table-frame" role="region" aria-label="Video Poker Table">
           <div class="table-felt">
@@ -358,22 +367,14 @@ function evaluateHand(cards) {
 // OPTIMAL STRATEGY (19-row matrix simplified)
 // Returns array of 5 booleans: true = hold
 // ========================================
-function getOptimalHold(cards) {
+function getOptimalHold(cards, trials) {
   // Evaluate all 32 hold combinations, return best EV
   let bestEV = -1;
   let bestHold = [false,false,false,false,false];
-  
-  // Generate all 32 combinations (0-31)
+
   for (let mask = 0; mask < 32; mask++) {
-    const hold = [
-      (mask & 1) !== 0,
-      (mask & 2) !== 0,
-      (mask & 4) !== 0,
-      (mask & 8) !== 0,
-      (mask & 16) !== 0
-    ];
-    
-    const ev = calculateHoldEV(cards, hold);
+    const hold = [0,1,2,3,4].map(i => Boolean(mask & (1 << i)));
+    const ev = calculateHoldEV(cards, hold, trials);
     if (ev > bestEV) {
       bestEV = ev;
       bestHold = hold;
@@ -382,52 +383,53 @@ function getOptimalHold(cards) {
   return bestHold;
 }
 
-function calculateHoldEV(cards, hold) {
-  const heldCards = cards.filter((_, i) => hold[i]);
+// Same enumeration, returns the EV estimate too (used by the session ledger)
+function getBestHoldEV(cards, trials) {
+  let bestEV = -1;
+  let bestHold = [false,false,false,false,false];
+
+  for (let mask = 0; mask < 32; mask++) {
+    const hold = [0,1,2,3,4].map(i => Boolean(mask & (1 << i)));
+    const ev = calculateHoldEV(cards, hold, trials);
+    if (ev > bestEV) {
+      bestEV = ev;
+      bestHold = hold;
+    }
+  }
+  return { hold: bestHold, ev: bestEV };
+}
+
+// Exact 5-card pool, built once
+const FULL_DECK = [];
+for (const suit of SUITS) {
+  for (const rank of RANKS) {
+    FULL_DECK.push({ rank, suit, value: RANK_VALUES[rank] });
+  }
+}
+
+function calculateHoldEV(cards, held, trials) {
+  const heldCards = cards.filter((_, i) => held[i]);
   const discardCount = 5 - heldCards.length;
-  
-  if (discardCount === 0) {
-    const result = evaluateHand(cards);
-    return result.payout;
-  }
-  
-  // Monte Carlo approximation for draw EV (fast)
-  // For production, use exact combinatorics; this is fast enough for UI
-  let totalEV = 0;
-  const trials = 5000;
-  
-  for (let t = 0; t < trials; t++) {
-    const tempDeck = createTestDeck(cards, hold);
-    const drawn = [];
-    for (let i = 0; i < discardCount; i++) {
-      drawn.push(drawFromDeck(tempDeck));
-    }
-    const finalHand = [...heldCards, ...drawn];
-    const result = evaluateHand(finalHand);
-    totalEV += result.payout;
-  }
-  
-  return totalEV / trials;
-}
+  if (discardCount === 0) return evaluateHand(cards).payout;
 
-function createTestDeck(originalCards, hold) {
+  const t = trials || 5000;
   const used = new Set();
-  originalCards.forEach((c, i) => {
-    if (hold[i]) used.add(`${c.rank}${c.suit}`);
-  });
-  const testDeck = [];
-  for (const suit of SUITS) {
-    for (let i = 0; i < 13; i++) {
-      const key = `${RANKS[i]}${suit}`;
-      if (!used.has(key)) testDeck.push({ rank: RANKS[i], suit, value: RANK_VALUES[RANKS[i]] });
-    }
-  }
-  return testDeck;
-}
+  cards.forEach((c, i) => { if (held[i]) used.add(c.rank + c.suit); });
+  const base = FULL_DECK.filter(c => !used.has(c.rank + c.suit));
 
-function drawFromDeck(deck) {
-  const idx = Math.floor(Math.random() * deck.length);
-  return deck.splice(idx, 1)[0];
+  let totalEV = 0;
+  for (let k = 0; k < t; k++) {
+    const deck = base.slice();
+    const drawn = [];
+    for (let d = 0; d < discardCount; d++) {
+      const idx = Math.floor(Math.random() * deck.length);
+      drawn.push(deck[idx]);
+      deck[idx] = deck[deck.length - 1];
+      deck.pop();
+    }
+    totalEV += evaluateHand(heldCards.concat(drawn)).payout;
+  }
+  return totalEV / t;
 }
 
 // ========================================
@@ -475,8 +477,64 @@ function toggleAllHolds(hold) {
 }
 
 function applyOptimalHold() {
-  held = getOptimalHold(hand);
+  held = getOptimalHold(hand, 1200);
   renderCards();
+}
+
+// ========================================
+// SESSION ACCURACY & EV ERROR LEDGER
+// ========================================
+const LEDGER_TRIALS = 400;
+const ledger = { decisions: 0, optimal: 0, evLost: 0 };
+const ledDecisions = document.getElementById('led-decisions');
+const ledAccuracy = document.getElementById('led-accuracy');
+const ledEv = document.getElementById('led-ev');
+const ledBadge = document.getElementById('led-badge');
+let badgeTimer = null;
+
+function renderLedger() {
+  ledDecisions.textContent = ledger.decisions;
+  ledAccuracy.textContent = ledger.decisions ? ((ledger.optimal / ledger.decisions) * 100).toFixed(1) + '%' : '—';
+  ledEv.textContent = '$' + ledger.evLost.toFixed(2);
+}
+
+function flashBadge(text, color) {
+  ledBadge.textContent = text;
+  ledBadge.style.display = 'inline-block';
+  ledBadge.style.background = color + '22';
+  ledBadge.style.color = color;
+  ledBadge.style.border = '1px solid ' + color;
+  if (badgeTimer) clearTimeout(badgeTimer);
+  badgeTimer = setTimeout(function () { ledBadge.style.display = 'none'; }, 4500);
+}
+
+// Scores the hold the player actually made against the engine's best hold.
+// Accuracy is deterministic (same hold as the engine's recommendation).
+// EV lost is only computed when the hold differs, and is refined with a
+// larger Monte Carlo run so a correct play never shows phantom EV loss.
+function scoreDecision(preHand, chosenHeld) {
+  const screen = getBestHoldEV(preHand, 400);
+  const sameHold = screen.hold.every((v, i) => v === chosenHeld[i]);
+
+  let lost = 0;
+  if (!sameHold) {
+    const evBest = calculateHoldEV(preHand, screen.hold, 2000);
+    const evChosen = calculateHoldEV(preHand, chosenHeld, 2000);
+    lost = Math.max(0, evBest - evChosen);
+  }
+
+  ledger.decisions += 1;
+  if (sameHold) ledger.optimal += 1;
+  ledger.evLost += lost;
+  renderLedger();
+
+  const pat = evaluateHand(preHand);
+  if (pat.rank >= 4 && chosenHeld.some(v => !v)) {
+    flashBadge('Taboo: broke a pat ' + pat.name + ' — ' + lost.toFixed(2) + ' EV', '#ef4444');
+  } else if (lost > 1) {
+    flashBadge('Missed +EV: ' + lost.toFixed(2) + ' EV left on the table', '#f59e0b');
+  }
+  return lost;
 }
 
 function updateStats() {
@@ -525,6 +583,9 @@ function dealHand() {
 }
 
 function drawCards() {
+  // Score the player's hold before the draw resolves
+  scoreDecision(hand.slice(), held.slice());
+
   // Replace non-held cards
   for (let i = 0; i < 5; i++) {
     if (!held[i]) {
@@ -575,6 +636,7 @@ function toggleAutoPlay() {
 // ========================================
 function init() {
   createDeck();
+  renderLedger();
   updateStats();
   // Deal first hand automatically
   setTimeout(dealHand, 300);

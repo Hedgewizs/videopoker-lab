@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://hedgewizs.github.io/videopoker-lab/sitemap.xml
