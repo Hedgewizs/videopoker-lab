@@ -398,8 +398,8 @@ async function startBatch() {
       progressText.textContent = `Simulating... ${((completed / totalHands) * 100).toFixed(1)}%`;
       handsDone.textContent = `${completed.toLocaleString()} / ${totalHands.toLocaleString()}`;
 
-      if (chart) updateChart(completed, actualRTP, paytable.rtp * 100);
-      else if (completed === 1) initChart();
+      if (!chart) initChart();
+      updateChart(completed, actualRTP, paytable.rtp * 100);
 
       handsSinceUpdate = 0;
       await new Promise(r => setTimeout(r, 0)); // Yield to UI
