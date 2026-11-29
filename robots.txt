@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://hedgewizs.github.io/videopoker-lab/sitemap.xml
+Sitemap: https://videopoker.iamthecasino.com/sitemap.xml
