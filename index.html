@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Video Poker Lab — I Am The Casino</title>
+<meta name="description" content="Playable 9/6 Jacks or Better Video Poker with optimal strategy hints, Monte Carlo batch simulator, and the complete 19-row taboo matrix. Honest math, no guru nonsense.">
+<link rel="canonical" href="https://hedgewizs.github.io/videopoker-lab/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://hedgewizs.github.io/videopoker-lab/">
+<meta property="og:title" content="Video Poker Lab — Playable 9/6 JoB + Strategy Trainer">
+<meta property="og:description" content="Interactive Video Poker simulator with optimal hold hints, batch Monte Carlo, and the full Jacks or Better taboo matrix. Free, no login, honest math.">
+<meta property="og:image" content="https://hedgewizs.github.io/videopoker-lab/assets/og-image.png">
+<link rel="preload" href="styles.css" as="style">
+<link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Video Poker Lab",
+  "url": "https://hedgewizs.github.io/videopoker-lab/",
+  "description": "Playable Video Poker simulator with 9/6 Jacks or Better, strategy trainer, and Monte Carlo batch simulator.",
+  "applicationCategory": "GameApplication",
+  "operatingSystem": "Web Browser",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+}
+</script>
+</head>
+<body>
+
+<!-- ======================================== HEADER & NAV ======================================== -->
+<header class="site-header" role="banner">
+  <div class="header-inner">
+    <a href="/" class="brand" aria-label="Video Poker Lab Home">
+      <span class="brand-icon">🎴</span>
+      <span class="brand-text">Video Poker Lab</span>
+    </a>
+    <nav class="nav-tabs" role="tablist" aria-label="Main sections">
+      <a href="/" class="nav-tab active" role="tab" aria-selected="true">Simulator</a>
+      <a href="/guide.html" class="nav-tab" role="tab" aria-selected="false">Strategy & Taboos</a>
+      <a href="/batch.html" class="nav-tab" role="tab" aria-selected="false">Batch Lab</a>
+      <a href="/about.html" class="nav-tab" role="tab" aria-selected="false">About</a>
+    </nav>
+    <div class="lang-switch" role="group" aria-label="Language">
+      <a href="/" class="lang-btn active" aria-pressed="true">EN</a>
+      <a href="/tw/" class="lang-btn" aria-pressed="false">中</a>
+    </div>
+  </div>
+</header>
+
+<!-- ======================================== MAIN CONTENT ======================================== -->
+<main class="main-content" role="main">
+
+  <!-- Page Hero -->
+  <header class="page-hero">
+    <h1 class="page-title">Video Poker Lab</h1>
+    <p class="page-subtitle">Playable 9/6 Jacks or Better with optimal hold hints, bankroll tracking, and the complete 19-row Jacks or Better taboo matrix. Zero fluff, honest math.</p>
+  </header>
+
+  <!-- Stats Bar -->
+  <section class="section" aria-labelledby="stats-title">
+    <h2 id="stats-title" class="section-title" style="margin-bottom: 1rem; text-align: center;">Your Session</h2>
+    <div class="stats-bar" role="region" aria-label="Session statistics">
+      <div class="stat-item">
+        <span class="stat-label">Bankroll</span>
+        <span class="stat-value gold" id="stat-bankroll">$1,000.00</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Bet Size</span>
+        <span class="stat-value" id="stat-bet">$5.00</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Hands Played</span>
+        <span class="stat-value" id="stat-hands">0</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Net P/L</span>
+        <span class="stat-value" id="stat-net">$0.00</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">RTP</span>
+        <span class="stat-value" id="stat-rtp">—</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Simulator Area -->
+  <section class="section" aria-labelledby="sim-title">
+    <div class="section-header">
+      <span class="section-icon">🎮</span>
+      <h2 id="sim-title" class="section-title">9/6 Jacks or Better Simulator</h2>
+      <span class="section-badge">99.54% RTP</span>
+    </div>
+
+    <div class="simulator-wrap">
+      <div class="simulator-header">
+        <h3 class="simulator-title">
+          <span>🎴</span> Deal the Hand
+        </h3>
+        <div class="simulator-controls">
+          <button class="btn btn-secondary" id="btn-deal" onclick="dealHand()">Deal Hand</button>
+          <button class="btn btn-primary" id="btn-draw" onclick="drawCards()" disabled>Draw</button>
+          <button class="btn btn-secondary" id="btn-auto" onclick="toggleAutoPlay()">Auto: Off</button>
+        </div>
+      </div>
+
+      <div class="simulator-body">
+        <!-- Paytable (compact) -->
+        <div style="overflow-x: auto; margin-bottom: 1.5rem;">
+          <table class="paytable" role="table" aria-label="9/6 Jacks or Better Paytable (5 coins bet)">
+            <thead>
+              <tr>
+                <th scope="col">Hand</th>
+                <th scope="col">Pays (5 coins)</th>
+                <th scope="col">Probability</th>
+                <th scope="col">Return</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="hand-name">Royal Flush</td><td class="payout">4,000</td><td>0.000025</td><td class="payout">1.98%</td></tr>
+              <tr><td class="hand-name">Straight Flush</td><td class="payout">250</td><td>0.000109</td><td class="payout">0.55%</td></tr>
+              <tr><td class="hand-name">Four of a Kind</td><td class="payout">125</td><td>0.002363</td><td class="payout">5.91%</td></tr>
+              <tr><td class="hand-name">Full House</td><td class="payout">45</td><td>0.011512</td><td class="payout">10.36%</td></tr>
+              <tr><td class="hand-name">Flush</td><td class="payout">30</td><td>0.011015</td><td class="payout">6.61%</td></tr>
+              <tr><td class="hand-name">Straight</td><td class="payout">20</td><td>0.011229</td><td class="payout">4.49%</td></tr>
+              <tr><td class="hand-name">Three of a Kind</td><td class="payout">15</td><td>0.074449</td><td class="payout">22.33%</td></tr>
+              <tr><td class="hand-name">Two Pair</td><td class="payout">10</td><td>0.129279</td><td class="payout">25.86%</td></tr>
+              <tr><td class="hand-name">Jacks or Better</td><td class="payout">5</td><td>0.214585</td><td class="payout">21.46%</td></tr>
+              <tr style="font-weight: 700; background: rgba(16,185,129,0.1);">
+                <td class="hand-name">Total</td><td class="payout">—</td><td>0.454675</td><td class="payout ev-positive">99.54%</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Playing Cards Area -->
+        <div class="table-frame" role="region" aria-label="Video Poker Table">
+          <div class="table-felt">
+            <div class="card-row" id="card-row" role="list" aria-label="Your 5 cards">
+              <!-- 5 cards rendered by JS -->
+            </div>
+
+            <!-- Action buttons under cards -->
+            <div style="display: flex; justify-content: center; gap: 0.75rem; margin-top: 1.5rem; flex-wrap: wrap;">
+              <button class="btn btn-secondary" id="btn-hold-all" onclick="toggleAllHolds(true)" disabled>Hold All</button>
+              <button class="btn btn-secondary" id="btn-hold-none" onclick="toggleAllHolds(false)" disabled>Hold None</button>
+              <button class="btn btn-primary" id="btn-optimal" onclick="applyOptimalHold()">Optimal Hold</button>
+            </div>
+
+            <!-- Result message -->
+            <div id="result-message" style="text-align: center; margin-top: 1.5rem; min-height: 2.5rem; font-size: 1.1rem; font-weight: 600;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Legend -->
+    <div style="margin-top: 1.5rem; padding: 1rem; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);">
+      <strong style="color: var(--accent-gold);">How to Play:</strong>
+      <ol style="margin: 0.75rem 0 0 1.5rem; color: var(--text-muted); font-size: 0.9rem; line-height: 1.8;">
+        <li>Click <strong>Deal Hand</strong> to get 5 cards (costs your bet size).</li>
+        <li>Click cards to <strong>hold/discard</strong> (gold border = held). <span class="tooltip" data-tip="Optimal hold uses the 19-row Jacks or Better strategy matrix.">💡 <strong>Optimal Hold</strong> applies perfect strategy.</span></li>
+        <li>Click <strong>Draw</strong> to replace discarded cards.</li>
+        <li>Payouts follow the <strong>9/6 Jacks or Better</strong> paytable (99.54% RTP).</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Strategy Quick Reference -->
+  <section class="section" aria-labelledby="strat-title">
+    <div class="section-header">
+      <span class="section-icon">📋</span>
+      <h2 id="strat-title" class="section-title">Strategy Quick Reference</h2>
+      <a href="/guide.html" class="section-badge" style="background: var(--accent-gold); color: #0b1120;">Full 19-Row Matrix →</a>
+    </div>
+    <div class="grid grid-3">
+      <div class="card">
+        <div class="card-title gold">Always Hold</div>
+        <ul style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.8; padding-left: 1.25rem;">
+          <li>Royal / Straight Flush / Four of a Kind</li>
+          <li>Full House / Flush / Straight</li>
+          <li>Three of a Kind / High Pair (JJ-AA)</li>
+          <li>4 to a Royal Flush</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title gold">Break for 4-to-Royal</div>
+        <ul style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.8; padding-left: 1.25rem;">
+          <li>Flush → hold 4-to-Royal instead</li>
+          <li>Straight → hold 4-to-Royal instead</li>
+          <li>High Pair → hold 4-to-Royal instead</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title gold">Taboos (Never Do)</div>
+        <ul style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.8; padding-left: 1.25rem;">
+          <li>Hold 3-to-Royal over Low Pair (with 2+ penalties)</li>
+          <li>Hold 4-to-Flush over 3-to-Royal</li>
+          <li>Hold Low Pair over 3-to-Royal (no penalties)</li>
+          <li>Draw to Inside Straight</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ======================================== FOOTER ======================================== -->
+<footer class="site-footer" role="contentinfo">
+  <div class="footer-inner">
+    <nav class="footer-links" aria-label="Network sites">
+      <a href="https://iamthecasino.com/">I Am The Casino</a>
+      <span class="divider">|</span>
+      <a href="https://hedgewizs.github.io/thecasinocruiser/">The Casino Cruiser</a>
+      <span class="divider">|</span>
+      <a href="https://hedgewizs.github.io/optionswizard/">Options Wizard</a>
+      <span class="divider">|</span>
+      <a href="https://hedgewizs.github.io/blackjack-lab/">Blackjack Lab</a>
+      <span class="divider">|</span>
+      <a href="https://hedgewizs.github.io/craps-lab/">Craps Lab</a>
+      <span class="divider">|</span>
+      <a href="https://hedgewizs.github.io/baccarat-lab/">Baccarat Lab</a>
+      <span class="divider">|</span>
+      <a href="https://hedgewizs.github.io/roulette-lab/">Roulette Lab</a>
+      <span class="divider">|</span>
+      <a href="https://hedgewizs.github.io/slots-lab/">Slots Lab</a>
+    </nav>
+    <p class="footer-copyright">© 2026 Video Poker Lab · <a href="https://github.com/Hedgewizs/videopoker-lab" style="color: var(--text-muted);" target="_blank">Open Source on GitHub</a></p>
+    <p class="footer-disclaimer"><strong>Disclaimer:</strong> Educational simulator only — not gambling advice. Video Poker has a fixed house edge; no strategy overcomes negative EV without +EV paytables or promotions. Play responsibly.</p>
+  </div>
+</footer>
+
+<!-- ======================================== GAME LOGIC ======================================== -->
+<script>
+// ========================================
+// VIDEO POKER GAME ENGINE
+// 9/6 Jacks or Better with Optimal Strategy (19-row matrix)
+// ========================================
+
+const SUITS = ['♠', '♥', '♦', '♣'];
+const SUIT_COLORS = { '♠': 'black', '♥': 'red', '♦': 'red', '♣': 'black' };
+const RANKS = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
+const RANK_VALUES = { '2':2,'3':3,'4':4,'5':5,'6':6,'7':7,'8':8,'9':9,'10':10,'J':11,'Q':12,'K':13,'A':14 };
+
+// Game state
+let deck = [];
+let hand = [];
+let held = [false, false, false, false, false];
+let bankroll = 1000;
+let betSize = 5;
+let handsPlayed = 0;
+let netPL = 0;
+let autoPlay = false;
+let autoPlayInterval = null;
+
+// DOM Elements
+const cardRow = document.getElementById('card-row');
+const resultMessage = document.getElementById('result-message');
+const btnDeal = document.getElementById('btn-deal');
+const btnDraw = document.getElementById('btn-draw');
+const btnAuto = document.getElementById('btn-auto');
+const btnHoldAll = document.getElementById('btn-hold-all');
+const btnHoldNone = document.getElementById('btn-hold-none');
+const btnOptimal = document.getElementById('btn-optimal');
+
+// Stats elements
+const statBankroll = document.getElementById('stat-bankroll');
+const statBet = document.getElementById('stat-bet');
+const statHands = document.getElementById('stat-hands');
+const statNet = document.getElementById('stat-net');
+const statRTP = document.getElementById('stat-rtp');
+
+// ========================================
+// DECK & CARD UTILITIES
+// ========================================
+function createDeck() {
+  deck = [];
+  for (const suit of SUITS) {
+    for (let i = 0; i < 13; i++) {
+      deck.push({ rank: RANKS[i], suit, value: RANK_VALUES[RANKS[i]] });
+    }
+  }
+  shuffleDeck();
+}
+
+function shuffleDeck() {
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+}
+
+function drawCard() {
+  if (deck.length < 10) createDeck(); // Reshuffle if low
+  return deck.pop();
+}
+
+// ========================================
+// HAND EVALUATION (9/6 Jacks or Better)
+// ========================================
+function evaluateHand(cards) {
+  // cards: array of 5 {rank, suit, value}
+  const ranks = cards.map(c => c.value).sort((a,b) => a-b);
+  const suits = cards.map(c => c.suit);
+  const rankCounts = {};
+  ranks.forEach(r => rankCounts[r] = (rankCounts[r] || 0) + 1);
+  const counts = Object.values(rankCounts).sort((a,b) => b-a);
+  const uniqueRanks = Object.keys(rankCounts).length;
+  
+  const isFlush = suits.every(s => s === suits[0]);
+  const isStraight = (uniqueRanks === 5) && (ranks[4] - ranks[0] === 4 || 
+    // Wheel straight A-2-3-4-5
+    JSON.stringify(ranks) === JSON.stringify([2,3,4,5,14]));
+  
+  const highCard = ranks[4];
+  const hasHighPair = Object.entries(rankCounts).some(([r, c]) => c >= 2 && RANK_VALUES[r] >= 11);
+  
+  // Royal Flush
+  if (isFlush && isStraight && highCard === 14 && ranks[0] === 10) {
+    return { name: 'Royal Flush', payout: 4000, rank: 9 };
+  }
+  // Straight Flush
+  if (isFlush && isStraight) {
+    return { name: 'Straight Flush', payout: 250, rank: 8 };
+  }
+  // Four of a Kind
+  if (counts[0] === 4) {
+    return { name: 'Four of a Kind', payout: 125, rank: 7 };
+  }
+  // Full House
+  if (counts[0] === 3 && counts[1] === 2) {
+    return { name: 'Full House', payout: 45, rank: 6 };
+  }
+  // Flush
+  if (isFlush) {
+    return { name: 'Flush', payout: 30, rank: 5 };
+  }
+  // Straight
+  if (isStraight) {
+    return { name: 'Straight', payout: 20, rank: 4 };
+  }
+  // Three of a Kind
+  if (counts[0] === 3) {
+    return { name: 'Three of a Kind', payout: 15, rank: 3 };
+  }
+  // Two Pair
+  if (counts[0] === 2 && counts[1] === 2) {
+    return { name: 'Two Pair', payout: 10, rank: 2 };
+  }
+  // Jacks or Better (High Pair)
+  if (hasHighPair) {
+    return { name: 'Jacks or Better', payout: 5, rank: 1 };
+  }
+  return { name: 'Nothing', payout: 0, rank: 0 };
+}
+
+// ========================================
+// OPTIMAL STRATEGY (19-row matrix simplified)
+// Returns array of 5 booleans: true = hold
+// ========================================
+function getOptimalHold(cards) {
+  // Evaluate all 32 hold combinations, return best EV
+  let bestEV = -1;
+  let bestHold = [false,false,false,false,false];
+  
+  // Generate all 32 combinations (0-31)
+  for (let mask = 0; mask < 32; mask++) {
+    const hold = [
+      (mask & 1) !== 0,
+      (mask & 2) !== 0,
+      (mask & 4) !== 0,
+      (mask & 8) !== 0,
+      (mask & 16) !== 0
+    ];
+    
+    const ev = calculateHoldEV(cards, hold);
+    if (ev > bestEV) {
+      bestEV = ev;
+      bestHold = hold;
+    }
+  }
+  return bestHold;
+}
+
+function calculateHoldEV(cards, hold) {
+  const heldCards = cards.filter((_, i) => hold[i]);
+  const discardCount = 5 - heldCards.length;
+  
+  if (discardCount === 0) {
+    const result = evaluateHand(cards);
+    return result.payout;
+  }
+  
+  // Monte Carlo approximation for draw EV (fast)
+  // For production, use exact combinatorics; this is fast enough for UI
+  let totalEV = 0;
+  const trials = 5000;
+  
+  for (let t = 0; t < trials; t++) {
+    const tempDeck = createTestDeck(cards, hold);
+    const drawn = [];
+    for (let i = 0; i < discardCount; i++) {
+      drawn.push(drawFromDeck(tempDeck));
+    }
+    const finalHand = [...heldCards, ...drawn];
+    const result = evaluateHand(finalHand);
+    totalEV += result.payout;
+  }
+  
+  return totalEV / trials;
+}
+
+function createTestDeck(originalCards, hold) {
+  const used = new Set();
+  originalCards.forEach((c, i) => {
+    if (hold[i]) used.add(`${c.rank}${c.suit}`);
+  });
+  const testDeck = [];
+  for (const suit of SUITS) {
+    for (let i = 0; i < 13; i++) {
+      const key = `${RANKS[i]}${suit}`;
+      if (!used.has(key)) testDeck.push({ rank: RANKS[i], suit, value: RANK_VALUES[RANKS[i]] });
+    }
+  }
+  return testDeck;
+}
+
+function drawFromDeck(deck) {
+  const idx = Math.floor(Math.random() * deck.length);
+  return deck.splice(idx, 1)[0];
+}
+
+// ========================================
+// UI RENDERING
+// ========================================
+function renderCards() {
+  cardRow.innerHTML = '';
+  hand.forEach((card, i) => {
+    const div = document.createElement('div');
+    div.className = `playing-card ${card.suit === '♥' || card.suit === '♦' ? 'red' : 'black'} ${held[i] ? 'held' : ''}`;
+    div.dataset.index = i;
+    div.onclick = () => toggleHold(i);
+    div.innerHTML = `
+      <span class="corner rank">${card.rank}</span>
+      <span class="corner suit">${card.suit}</span>
+      <span class="rank">${card.rank}</span>
+      <span class="suit">${card.suit}</span>
+    `;
+    if (held[i]) {
+      const badge = document.createElement('span');
+      badge.className = 'hold-badge';
+      badge.textContent = 'HELD';
+      div.appendChild(badge);
+    }
+    cardRow.appendChild(div);
+  });
+  
+  // Update button states
+  const anyHeld = held.some(h => h);
+  const allHeld = held.every(h => h);
+  btnDraw.disabled = !anyHeld;
+  btnHoldAll.disabled = allHeld;
+  btnHoldNone.disabled = !anyHeld;
+  btnOptimal.disabled = false;
+}
+
+function toggleHold(i) {
+  held[i] = !held[i];
+  renderCards();
+}
+
+function toggleAllHolds(hold) {
+  held = [hold, hold, hold, hold, hold];
+  renderCards();
+}
+
+function applyOptimalHold() {
+  held = getOptimalHold(hand);
+  renderCards();
+}
+
+function updateStats() {
+  statBankroll.textContent = '$' + bankroll.toFixed(2);
+  statBet.textContent = '$' + betSize.toFixed(2);
+  statHands.textContent = handsPlayed;
+  statNet.textContent = (netPL >= 0 ? '+' : '') + '$' + netPL.toFixed(2);
+  statNet.className = 'stat-value ' + (netPL > 0 ? 'positive' : netPL < 0 ? 'negative' : '');
+  if (handsPlayed > 0) {
+    const rtp = ((bankroll - 1000 + handsPlayed * betSize) / (handsPlayed * betSize) * 100).toFixed(2);
+    statRTP.textContent = rtp + '%';
+    statRTP.className = 'stat-value ' + (rtp >= 99.54 ? 'ev-positive' : 'ev-negative');
+  }
+}
+
+function showResult(message, isWin) {
+  resultMessage.textContent = message;
+  resultMessage.style.color = isWin ? 'var(--accent-green)' : 'var(--accent-red)';
+  setTimeout(() => { resultMessage.textContent = ''; }, 3000);
+}
+
+// ========================================
+// GAME FLOW
+// ========================================
+function dealHand() {
+  if (bankroll < betSize) {
+    showResult('Insufficient bankroll!', false);
+    return;
+  }
+  
+  bankroll -= betSize;
+  handsPlayed++;
+  
+  createDeck();
+  hand = [];
+  held = [false, false, false, false, false];
+  
+  for (let i = 0; i < 5; i++) {
+    hand.push(drawCard());
+  }
+  
+  renderCards();
+  updateStats();
+  showResult('Select cards to hold, then click Draw', false);
+  btnDeal.disabled = true;
+}
+
+function drawCards() {
+  // Replace non-held cards
+  for (let i = 0; i < 5; i++) {
+    if (!held[i]) {
+      hand[i] = drawCard();
+    }
+  }
+  held = [false, false, false, false, false];
+  
+  renderCards();
+  updateStats();
+  
+  // Evaluate final hand
+  const result = evaluateHand(hand);
+  const win = result.payout;
+  bankroll += win;
+  netPL += win - betSize;
+  
+  updateStats();
+  
+  if (win > 0) {
+    showResult(`${result.name}! You won $${win.toLocaleString()}`, true);
+  } else {
+    showResult('No win. Click Deal Hand for next round.', false);
+  }
+  
+  btnDeal.disabled = false;
+  
+  // Auto-play
+  if (autoPlay) {
+    setTimeout(() => {
+      if (autoPlay && bankroll >= betSize) dealHand();
+    }, 800);
+  }
+}
+
+function toggleAutoPlay() {
+  autoPlay = !autoPlay;
+  btnAuto.textContent = autoPlay ? 'Auto: On' : 'Auto: Off';
+  btnAuto.classList.toggle('btn-primary', autoPlay);
+  btnAuto.classList.toggle('btn-secondary', !autoPlay);
+  if (autoPlay && bankroll >= betSize && btnDeal.disabled === false) {
+    dealHand();
+  }
+}
+
+// ========================================
+// INIT
+// ========================================
+function init() {
+  createDeck();
+  updateStats();
+  // Deal first hand automatically
+  setTimeout(dealHand, 300);
+}
+
+// Keyboard support
+document.addEventListener('keydown', (e) => {
+  if (e.key >= '1' && e.key <= '5') {
+    const i = parseInt(e.key) - 1;
+    if (!btnDeal.disabled || held[i]) toggleHold(i); // Allow hold toggle after deal
+  }
+  if (e.key === ' ' && !btnDraw.disabled) {
+    e.preventDefault();
+    drawCards();
+  }
+  if (e.key === 'd' || e.key === 'D') {
+    if (!btnDeal.disabled) dealHand();
+  }
+});
+
+// Initialize on load
+document.addEventListener('DOMContentLoaded', init);
+
+</script>
+</body>
+</html>

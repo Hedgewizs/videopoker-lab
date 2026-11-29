@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>策略與禁忌 — 影音撲克實驗室</title>
+<meta name="description" content="完整 19 行 Jacks or Better 策略矩陣，含保留、例外與禁忌。每個決策的數學真相。">
+<link rel="canonical" href="https://hedgewizs.github.io/videopoker-lab/tw/guide.html">
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+
+<header class="site-header" role="banner">
+  <div class="header-inner">
+    <a href="/tw/" class="brand" aria-label="影音撲克實驗室首頁">
+      <span class="brand-icon">🎴</span>
+      <span class="brand-text">影音撲克實驗室</span>
+    </a>
+    <nav class="nav-tabs" role="tablist" aria-label="主要分頁">
+      <a href="/tw/" class="nav-tab" role="tab" aria-selected="false">模擬器</a>
+      <a href="/tw/guide.html" class="nav-tab active" role="tab" aria-selected="true">策略與禁忌</a>
+      <a href="/tw/batch.html" class="nav-tab" role="tab" aria-selected="false">批次實驗室</a>
+      <a href="/tw/about.html" class="nav-tab" role="tab" aria-selected="false">關於</a>
+    </nav>
+    <div class="lang-switch" role="group" aria-label="語言">
+      <a href="/guide.html" class="lang-btn" aria-pressed="false">EN</a>
+      <a href="/tw/guide.html" class="lang-btn active" aria-pressed="true">中</a>
+    </div>
+  </div>
+</header>
+
+<main class="main-content" role="main">
+
+  <header class="page-hero">
+    <h1 class="page-title">Jacks or Better 策略矩陣</h1>
+    <p class="page-subtitle">9/6 Jacks or Better 完整 19 行最優策略。每個保留、每個例外、每個禁忌——經數學證明，零大師廢話。</p>
+  </header>
+
+  <section class="section">
+    <div class="section-header">
+      <span class="section-icon">📋</span>
+      <h2 class="section-title">如何閱讀此矩陣</h2>
+    </div>
+    <div class="alert alert-gold" style="margin-bottom: 2rem;">
+      <span class="alert-icon">⚡</span>
+      <div>
+        <strong>讀法：</strong> 由上往下掃描。<strong>第一個符合的行</strong> 即為你的動作。例外會覆蓋基本規則。<span class="tooltip" data-tip="禁忌是會在數學上摧毀期望值的動作。絕對不要做。">禁忌標紅。</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-header">
+      <span class="section-icon">🎯</span>
+      <h2 class="section-title">19 行 Jacks or Better 策略矩陣</h2>
+      <span class="section-badge">9/6 賠率表 • 99.54% RTP</span>
+    </div>
+
+    <div style="overflow-x: auto;">
+      <table class="paytable" style="font-size: 0.85rem;" role="table" aria-label="Jacks or Better 策略矩陣">
+        <thead>
+          <tr>
+            <th scope="col" style="width: 22%;">拿到手牌</th>
+            <th scope="col" style="width: 26%;">保留</th>
+            <th scope="col" style="width: 26%;">例外</th>
+            <th scope="col" style="width: 26%;">禁忌 (絕不做)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>皇家同花順</strong></td><td>全保留</td><td>無</td><td class="td-taboo">絕不玩 Double Down / Gamble 功能</td></tr>
+          <tr><td><strong>同花順</strong></td><td>全保留</td><td>無</td><td class="td-taboo">絕不為 4 張湊皇家拆牌</td></tr>
+          <tr><td><strong>鐵支</strong></td><td>保留 4 張</td><td>無</td><td>無禁忌</td></tr>
+          <tr><td><strong>葫蘆</strong></td><td>全保留</td><td>無</td><td class="td-taboo">絕不拿 3 張 A 換葫蘆 (即使 Bonus Poker)。絕不拿 3 條換葫蘆。</td></tr>
+          <tr><td><strong>同花</strong></td><td>全保留</td><td>改保留 4 張湊皇家</td><td class="td-taboo">絕不拿同花換 4 張湊皇家</td></tr>
+          <tr><td><strong>順子</strong></td><td>全保留</td><td>改保留 4 張湊皇家</td><td class="td-taboo">絕不拿順子換 4 張湊皇家</td></tr>
+          <tr><td><strong>三條</strong></td><td>保留 3 張，換 2 張</td><td>無</td><td>無禁忌</td></tr>
+          <tr><td><strong>兩對</strong></td><td>保留兩對</td><td>1 比 1 兩對遊戲 (DB/DDB)：只保留高對</td><td class="td-taboo">9/6 JoB 絕不拿單張高牌換兩對</td></tr>
+          <tr><td><strong>高對 (JJ–AA)</strong></td><td>保留對子</td><td>改保留 4 張湊皇家 / 4 張湊同花順</td><td class="td-taboo">絕不拿高對換 4 張湊皇家或 4 張湊同花順</td></tr>
+          <tr><td><strong>低對 (22–TT)</strong></td><td>保留對子</td><td>改保留 4 張湊皇家 / 4 張湊同花順 / 3 張湊皇家 (同花大牌)</td><td class="td-taboo">無懲罰牌時，絕不拿低對換 3 張湊皇家</td></tr>
+          <tr><td><strong>4 張湊皇家同花順</strong></td><td>保留 4 張</td><td>打贏除已成皇家/同花順外一切</td><td class="td-taboo">絕不棄第 5 張牌賭特定花色</td></tr>
+          <tr><td><strong>4 張湊同花順</strong></td><td>保留 4 張</td><td>也保留 3 張湊皇家優於 4 張湊同花順</td><td class="td-taboo">絕不拿高對換 4 張湊同花順</td></tr>
+          <tr><td><strong>3 張湊皇家同花順</strong></td><td>保留同花 J/Q/K/A</td><td>2+ 懲罰牌時：寧取低對或 4 張湊同花</td><td class="td-taboo">有 2+ 懲罰牌時，絕不拿 3 張湊皇家換低對</td></tr>
+          <tr><td><strong>4 張湊同花</strong></td><td>保留 4 張同花</td><td>改保留 3 張湊皇家</td><td class="td-taboo">絕不拿 4 張湊同花換 3 張湊皇家</td></tr>
+          <tr><td><strong>4 張湊外順</strong></td><td>保留 4 張 (如 5-6-7-8)</td><td>改保留 3 張湊皇家</td><td class="td-taboo">絕不補中間順 (gutshot)</td></tr>
+          <tr><td><strong>3 張湊同花順</strong></td><td>保留同花連張/隔張</td><td>無</td><td class="td-taboo">絕不拿 3 張湊同花順換高對</td></tr>
+          <tr><td><strong>兩張同花大牌</strong></td><td>保留兩張 (J-Q, Q-K, J-K 同花)</td><td>無</td><td class="td-taboo">絕不保留 3 張不同花大牌</td></tr>
+          <tr><td><strong>單張大牌 (J, Q, K, A)</strong></td><td>保留 1 張</td><td>無</td><td class="td-taboo">絕不保留 2 張不同花大牌。絕不保留踢腳牌。</td></tr>
+          <tr><td><strong>無牌型 (爛牌)</strong></td><td>全棄牌</td><td>無</td><td>基準線 — 無禁忌</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-header">
+      <span class="section-icon">🔑</span>
+      <h2 class="section-title">關鍵概念</h2>
+    </div>
+    <div class="grid grid-3">
+      <div class="card">
+        <div class="card-title gold">懲罰牌</div>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">手中減少你聽牌 outs 的牌。例：持有 3 張湊皇家 (J-Q-K 同花) 但也有 9♥ — 這 9♥ 是同花懲罰牌，因為它阻擋你可能需要的一張紅心。</p>
+      </div>
+      <div class="card">
+        <div class="card-title gold">外順 vs 內順</div>
+        <p style="color: var(--text-muted); font-size: 0.9rem;"><strong>外順：</strong> 4 張連續 (如 5-6-7-8) — 8 個 outs。<strong>內順：</strong> 中間有空 (如 5-6-8-9) — 僅 4 個 outs。只玩外順。</p>
+      </div>
+      <div class="card">
+        <div class="card-title gold">累積皇家調整</div>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">當皇家同花頂獎池超過約 $5,800 (注碼 $1.25 時)，3 張湊皇家和 4 張湊皇家的 EV 會上升。使用模擬器的累積計算器查精確平衡點。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="text-align: center;">
+    <a href="/tw/" class="btn btn-primary btn-lg" style="margin-right: 1rem;">← 回模擬器</a>
+    <a href="/tw/batch.html" class="btn btn-gold btn-lg">批次實驗室 →</a>
+  </section>
+
+</main>
+
+<footer class="site-footer" role="contentinfo">
+  <div class="footer-inner">
+    <nav class="footer-links" aria-label="網站群">
+      <a href="https://iamthecasino.com/">I Am The Casino</a>
+      <span class="divider">|</span>
+      <a href="https://hedgewizs.github.io/thecasinocruiser/">賭場巡航家</a>
+      <span class="divider">|</span>
+      <a href="https://hedgewizs.github.io/optionswizard/">選擇權嚮導</a>
+      <span class="divider">|</span>
+      <a href="https://hedgewizs.github.io/blackjack-lab/">21點實驗室</a>
+      <span class="divider">|</span>
+      <a href="https://hedgewizs.github.io/craps-lab/">骰寶實驗室</a>
+      <span class="divider">|</span>
+      <a href="https://hedgewizs.github.io/baccarat-lab/">百家樂實驗室</a>
+      <span class="divider">|</span>
+      <a href="https://hedgewizs.github.io/roulette-lab/">輪盤實驗室</a>
+      <span class="divider">|</span>
+      <a href="https://hedgewizs.github.io/slots-lab/">角子機實驗室</a>
+    </nav>
+    <p class="footer-copyright">© 2026 影音撲克實驗室 · <a href="https://github.com/Hedgewizs/videopoker-lab" style="color: var(--text-muted);" target="_blank">GitHub 開源</a></p>
+    <p class="footer-disclaimer"><strong>免責聲明：</strong> 僅供教學參考。策略假設 9/6 Jacks or Better 賠率表。其他賠率表 (Bonus Poker, Double Bonus, Deuces Wild) 有不同最優策略。非賭博建議。</p>
+  </div>
+</footer>
+
+</body>
+</html>

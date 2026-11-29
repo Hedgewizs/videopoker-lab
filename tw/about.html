@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>關於 — 影音撲克實驗室</title>
+<meta name="description" content="關於影音撲克實驗室：方法論、來源與 I Am The Casino 網站群。">
+<link rel="canonical" href="https://hedgewizs.github.io/videopoker-lab/tw/about.html">
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+
+<header class="site-header" role="banner">
+  <div class="header-inner">
+    <a href="/tw/" class="brand" aria-label="影音撲克實驗室首頁">
+      <span class="brand-icon">🎴</span>
+      <span class="brand-text">影音撲克實驗室</span>
+    </a>
+    <nav class="nav-tabs" role="tablist" aria-label="主要分頁">
+      <a href="/tw/" class="nav-tab" role="tab" aria-selected="false">模擬器</a>
+      <a href="/tw/guide.html" class="nav-tab" role="tab" aria-selected="false">策略與禁忌</a>
+      <a href="/tw/batch.html" class="nav-tab" role="tab" aria-selected="false">批次實驗室</a>
+      <a href="/tw/about.html" class="nav-tab active" role="tab" aria-selected="true">關於</a>
+    </nav>
+    <div class="lang-switch" role="group" aria-label="語言">
+      <a href="/about.html" class="lang-btn" aria-pressed="false">EN</a>
+      <a href="/tw/about.html" class="lang-btn active" aria-pressed="true">中</a>
+    </div>
+  </div>
+</header>
+
+<main class="main-content" role="main">
+
+  <header class="page-hero">
+    <h1 class="page-title">關於影音撲克實驗室</h1>
+    <p class="page-subtitle">透明方法論、開源代碼、以及 I Am The Casino 網站群每個模擬器背後的數學原則。</p>
+  </header>
+
+  <section class="section">
+    <div class="section-header">
+      <span class="section-icon">🎯</span>
+      <h2 class="section-title">使命</h2>
+    </div>
+    <p style="color: var(--text-muted); font-size: 1.05rem; line-height: 1.8; max-width: 800px;">
+      影音撲克在賭場遊戲中獨一無二：機率印在玻璃上。當你搭配全付費賠率表 (9/6 Jacks or Better 99.54%、全付費 Deuces Wild 100.76%)、完美策略與會員現金回饋，數學會翻轉成 <strong>正期望值</strong>。
+    </p>
+    <p style="color: var(--text-muted); font-size: 1.05rem; line-height: 1.8; max-width: 800px; margin-top: 1rem;">
+      這個實驗室存在的目的，是讓這些數學可見、可玩、可驗證。無大師系統、無隱藏優勢——只有每個玩家在下注前應該看到的誠實機率。
+    </p>
+  </section>
+
+  <section class="section">
+    <div class="section-header">
+      <span class="section-icon">🔬</span>
+      <h2 class="section-title">方法論</h2>
+    </div>
+    <div class="grid grid-3">
+      <div class="card">
+        <div class="card-title green">精確組合數學</div>
+        <p style="color: var(--text-muted);">在可行處 (手牌判定、賠率表回報)，我們精確枚舉所有 2,598,960 種 5 張手牌與所有 32 種保留/棄牌組合。</p>
+      </div>
+      <div class="card">
+        <div class="card-title gold">蒙地卡羅近似</div>
+        <p style="color: var(--text-muted);">對於換牌 EV 計算 (32 種保留組合 × 1,533,939 種可能換牌)，我們用每保留 5,000 次試驗的蒙地卡羅 — 足夠即時 UI，精準度在 ±0.02% EV 內。</p>
+      </div>
+      <div class="card">
+        <div class="card-title gold">批次模擬器</div>
+        <p style="color: var(--text-muted);">批次實驗室以每秒 1,000–100,000 手的速度運行完整手牌模擬 (發牌 → 最優保留 → 換牌 → 判定)，即時追蹤資金、RTP 收斂與變異數。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-header">
+      <span class="section-icon">📚</span>
+      <h2 class="section-title">來源與參考</h2>
+    </div>
+    <ul style="color: var(--text-muted); line-height: 1.8; max-width: 700px; padding-left: 1.5rem;">
+      <li><strong>Dancer & Daily</strong> — <em>Video Poker for the Intelligent Beginner</em> (策略階層)</li>
+      <li><strong>Bob Dancer</strong> — <em>Winning Strategies for Video Poker</em> (懲罰牌、累積皇家)</li>
+      <li><strong>Michael Shackleford (Wizard of Odds)</strong> — 賠率表回報、組合分析、策略偏差</li>
+      <li><strong>VPFree2</strong> — 社群回報賭場賠率資料庫 (即時目錄整合)</li>
+      <li><strong>IRS Notice 2015-21</strong> — 賭博損益的對局會計</li>
+      <li><strong>OBBBA 2025</strong> — $2,000 W-2G 門檻、90% 損失扣除上限 (2026 年生效)</li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <div class="section-header">
+      <span class="section-icon">🌐</span>
+      <h2 class="section-title">I Am The Casino 網站群</h2>
+    </div>
+    <p style="color: var(--text-muted); font-size: 1.05rem; line-height: 1.8; max-width: 800px;">
+      這個實驗室是 <a href="https://iamthecasino.com/" style="color: var(--accent-gold);">I Am The Casino</a> 生態系六個獨立模擬器之一，共享相同的純前端技術棧、深色主題與誠實數學哲學：
+    </p>
+    <div class="grid grid-3" style="margin-top: 1.5rem;">
+      <a href="https://hedgewizs.github.io/blackjack-lab/" class="card" target="_blank" style="text-decoration: none;">
+        <div class="card-title">♠️ 21點實驗室</div>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">Hi-Lo/KO/Omega II/Zen 算牌、真實計數、Illustrious 18、6 種規則變體。</p>
+      </a>
+      <a href="https://hedgewizs.github.io/craps-lab/" class="card" target="_blank" style="text-decoration: none;">
+        <div class="card-title">🎲 骰寶實驗室</div>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">十萬次擲骰模擬、Free Odds 數學、策略預設、荷官訓練。</p>
+      </a>
+      <a href="https://hedgewizs.github.io/baccarat-lab/" class="card" target="_blank" style="text-decoration: none;">
+        <div class="card-title">🃏 百家樂實驗室</div>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">八副牌靴牌、五種路單、龍7/熊貓8 算牌觸發點。</p>
+      </a>
+      <a href="https://hedgewizs.github.io/roulette-lab/" class="card" target="_blank" style="text-decoration: none;">
+        <div class="card-title">🎡 輪盤實驗室</div>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">歐式/美式/三零、進階回測、區域瞄準、招待優化。</p>
+      </a>
+      <a href="https://hedgewizs.github.io/slots-lab/" class="card" target="_blank" style="text-decoration: none;">
+        <div class="card-title">🎰 角子機實驗室</div>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">PAR 表、輪盤圖、MHB 累積、Scarab/Ocean Magic 循環。</p>
+      </a>
+      <a href="https://iamthecasino.com/articles/casino/advantage-plays.html" class="card" target="_blank" style="text-decoration: none;">
+        <div class="card-title gold">🎴 優勢玩法總匯</div>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">總匯頁：六大實驗室、VP 矩陣、MHB 計算器、289 賭場 VPFree2 目錄。</p>
+      </a>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-header">
+      <span class="section-icon">💻</span>
+      <h2 class="section-title">開源</h2>
+    </div>
+    <p style="color: var(--text-muted); font-size: 1.05rem; line-height: 1.8; max-width: 800px;">
+      所有代碼屬公共領域 (CC0)。隨意克隆、分叉、審計、改進 — 無需署名。
+    </p>
+    <div style="text-align: center; margin-top: 1.5rem;">
+      <a href="https://github.com/Hedgewizs/videopoker-lab" class="btn btn-primary btn-lg" target="_blank">在 GitHub 查看 →</a>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer" role="contentinfo">
+  <div class="footer-inner">
+    <nav class="footer-links" aria-label="網站群">
+      <a href="https://iamthecasino.com/">I Am The Casino</a>
+      <span class="divider">|</span>
+      <a href="https://hedgewizs.github.io/thecasinocruiser/">賭場巡航家</a>
+      <span class="divider">|</span>
+      <a href="https://hedgewizs.github.io/optionswizard/">選擇權嚮導</a>
+      <span class="divider">|</span>
+      <a href="https://hedgewizs.github.io/blackjack-lab/">21點實驗室</a>
+      <span class="divider">|</span>
+      <a href="https://hedgewizs.github.io/craps-lab/">骰寶實驗室</a>
+      <span class="divider">|</span>
+      <a href="https://hedgewizs.github.io/baccarat-lab/">百家樂實驗室</a>
+      <span class="divider">|</span>
+      <a href="https://hedgewizs.github.io/roulette-lab/">輪盤實驗室</a>
+      <span class="divider">|</span>
+      <a href="https://hedgewizs.github.io/slots-lab/">角子機實驗室</a>
+    </nav>
+    <p class="footer-copyright">© 2026 影音撲克實驗室 · <a href="https://github.com/Hedgewizs/videopoker-lab" style="color: var(--text-muted);" target="_blank">GitHub 開源</a></p>
+    <p class="footer-disclaimer"><strong>免責聲明：</strong> 僅供教學模擬 — 非賭博建議。影音撲克有固定莊家優勢；無策略能在無正期望值賠率表或優惠下克服負期望值。請負責任遊玩。</p>
+  </div>
+</footer>
+
+</body>
+</html>
