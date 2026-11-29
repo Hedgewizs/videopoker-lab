@@ -1,0 +1,419 @@
+/* ============================================================
+   Video Poker Lab — isolated UI polish layer
+   Additive only. Load AFTER styles.css.
+
+   This file contains no engine or paytable values. It only styles
+   the paytable matrix, the active winning row, and card states.
+   Safe to merge into Phase7's styles.css or load as a separate file.
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   PAYTABLE MATRIX — always visible, responsive, no horizontal scroll
+   ------------------------------------------------------------ */
+.vp-paytable-wrap {
+  margin-bottom: 1rem;
+  overflow: visible;
+}
+
+.vp-paytable-matrix {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+.vp-paytable-matrix th,
+.vp-paytable-matrix td {
+  padding: 0.35rem 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+
+.vp-paytable-matrix th:nth-child(1),
+.vp-paytable-matrix td:nth-child(1) { width: 40%; }
+
+.vp-paytable-matrix th:nth-child(2),
+.vp-paytable-matrix td:nth-child(2) { width: 20%; text-align: right; }
+
+.vp-paytable-matrix th:nth-child(3),
+.vp-paytable-matrix td:nth-child(3) { width: 20%; text-align: right; }
+
+.vp-paytable-matrix th:nth-child(4),
+.vp-paytable-matrix td:nth-child(4) { width: 20%; text-align: right; }
+
+.vp-paytable-matrix .hand-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.vp-paytable-matrix .payout {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--accent-gold);
+}
+
+.vp-paytable-matrix tbody tr {
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.vp-paytable-matrix tbody tr:hover {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.vp-paytable-matrix .vp-paytable-total {
+  font-weight: 700;
+  background: rgba(16, 185, 129, 0.1);
+}
+
+/* ------------------------------------------------------------
+   PAGE CHROME COMPACTION (simulator pages only)
+   The shared stylesheet leaves a lot of vertical air above the
+   simulator. Pull the paytable up so the table and the cards fit
+   in one viewport on a 900px-tall desktop, and keep the same
+   benefit on phones after the responsive rules below.
+   ------------------------------------------------------------ */
+.page-hero {
+  margin-bottom: 0.5rem;
+  padding: 0;
+}
+
+.page-hero .page-title {
+  font-size: clamp(1.75rem, 4vw, 2.25rem);
+}
+
+.page-hero .page-subtitle {
+  font-size: 1rem;
+}
+
+.section {
+  margin-bottom: 1.5rem;
+}
+
+.section-header {
+  margin-bottom: 0.5rem;
+}
+
+#stats-title {
+  margin-bottom: 0.5rem !important;
+  font-size: 1.15rem;
+}
+
+.stats-bar {
+  margin-bottom: 0.75rem;
+  padding: 0.75rem 1rem;
+}
+
+.simulator-header {
+  padding: 0.6rem 1rem;
+}
+
+.simulator-body {
+  padding: 0.75rem 1rem;
+}
+
+/* ------------------------------------------------------------
+   ACTIVE WINNING ROW
+   ------------------------------------------------------------ */
+.vp-paytable-matrix tbody tr.vp-row-win {
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.42), rgba(16, 185, 129, 0.28));
+  box-shadow: inset 6px 0 0 var(--accent-gold), inset 0 0 0 2px rgba(245, 158, 11, 0.75);
+  outline: 2px solid rgba(245, 158, 11, 0.55);
+  outline-offset: -2px;
+  animation: vpRowWin 0.55s ease-out;
+}
+
+.vp-paytable-matrix tbody tr.vp-row-win td {
+  background: transparent;
+  color: #ffffff;
+  font-weight: 800;
+}
+
+.vp-paytable-matrix tbody tr.vp-row-win .payout {
+  color: #fde68a;
+}
+
+.vp-paytable-matrix tbody tr.vp-row-win [data-vp-win-label]::after {
+  content: attr(data-vp-win-label);
+  display: inline-block;
+  margin-left: 0.55rem;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  background: var(--accent-gold);
+  color: #0b1120;
+  font-size: 0.7rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  line-height: 1.35;
+  vertical-align: middle;
+  white-space: nowrap;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+
+@keyframes vpRowWin {
+  from { transform: scale(0.995); filter: brightness(1.35); }
+  to   { transform: scale(1); filter: brightness(1); }
+}
+
+/* ------------------------------------------------------------
+   CARD FACE COLOURS
+   The base .playing-card rule only colours .rank. The suit glyphs
+   inherit the page text colour (near-white) and disappear on the
+   white card face. Restore readable black/red suit colours.
+   ------------------------------------------------------------ */
+.playing-card.vp-card .suit,
+.playing-card.vp-card .corner.suit {
+  color: #111827;
+}
+
+.playing-card.vp-card.red .suit,
+.playing-card.vp-card.red .corner.suit {
+  color: #dc2626;
+}
+
+/* ------------------------------------------------------------
+   CARD ROW / CARD BUTTONS
+   ------------------------------------------------------------ */
+.vp-card-row {
+  /* base .card-row already supplies flex/gap/wrap */
+}
+
+.vp-card-slot {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+}
+
+.playing-card.vp-card {
+  appearance: none;
+  -webkit-appearance: none;
+  font: inherit;
+  color: inherit;
+  text-align: center;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  width: 84px;
+  height: 120px;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.playing-card.vp-card:disabled {
+  cursor: default;
+}
+
+.playing-card.vp-card[aria-pressed="true"] {
+  border-color: var(--accent-gold);
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.45), 0 8px 24px rgba(0, 0, 0, 0.35);
+  transform: translateY(-3px);
+}
+
+.playing-card.vp-card[aria-pressed="true"]:hover {
+  transform: translateY(-4px);
+}
+
+.playing-card.vp-card:focus-visible {
+  outline: 3px solid var(--accent-green);
+  outline-offset: 3px;
+}
+
+/* ------------------------------------------------------------
+   HELD STAMP — bold, unmistakable, centred on the card
+   ------------------------------------------------------------ */
+.vp-held-stamp {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  right: auto;
+  bottom: auto;
+  transform: translate(-50%, -50%) rotate(-11deg);
+  z-index: 2;
+  padding: 3px 9px;
+  border: 2px solid #0b1120;
+  border-radius: 7px;
+  background: var(--accent-gold);
+  color: #0b1120;
+  font-size: 0.78rem;
+  font-weight: 900;
+  letter-spacing: 0.09em;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35), 0 4px 12px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+  animation: vpHeldPop 0.18s cubic-bezier(0.2, 0.9, 0.4, 1.4);
+}
+
+@keyframes vpHeldPop {
+  from { transform: translate(-50%, -50%) rotate(-11deg) scale(0.65); opacity: 0; }
+  to   { transform: translate(-50%, -50%) rotate(-11deg) scale(1); opacity: 1; }
+}
+
+/* ------------------------------------------------------------
+   RESULT MESSAGE
+   ------------------------------------------------------------ */
+#result-message.vp-result-win { color: var(--accent-green); }
+#result-message.vp-result-lose { color: var(--accent-red); }
+
+/* ------------------------------------------------------------
+   RESPONSIVE
+   ------------------------------------------------------------ */
+@media (max-width: 700px) {
+  .vp-paytable-matrix {
+    font-size: 0.78rem;
+  }
+  .vp-paytable-matrix th,
+  .vp-paytable-matrix td {
+    padding: 0.48rem 0.55rem;
+  }
+  .vp-paytable-matrix th {
+    font-size: 0.72rem;
+    letter-spacing: 0.03em;
+  }
+  .vp-paytable-matrix tbody tr.vp-row-win [data-vp-win-label]::after {
+    font-size: 0.56rem;
+    padding: 0.08rem 0.38rem;
+    margin-left: 0.35rem;
+  }
+}
+
+@media (max-width: 900px) {
+  .header-inner {
+    padding: 0.5rem 1rem;
+    gap: 0.5rem;
+  }
+  .nav-tabs {
+    gap: 0.1rem;
+  }
+  .nav-tab {
+    padding: 0.35rem 0.5rem;
+    font-size: 0.78rem;
+  }
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.75rem;
+    padding: 0.75rem;
+  }
+  .stat-item {
+    min-width: 0;
+  }
+  .stat-value {
+    font-size: 1.2rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .header-inner {
+    padding: 0.5rem 0.75rem;
+    gap: 0.5rem;
+  }
+  .nav-tabs {
+    margin-top: 0.35rem;
+    gap: 0.1rem;
+  }
+  .nav-tab {
+    padding: 0.35rem 0.55rem;
+    font-size: 0.78rem;
+  }
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.6rem 0.75rem;
+    padding: 0.65rem;
+  }
+  .stat-item {
+    min-width: 0;
+  }
+  .stat-value {
+    font-size: 1.15rem;
+  }
+  .section-header {
+    gap: 0.5rem;
+    margin-bottom: 0.6rem;
+  }
+  .section-title {
+    font-size: 1.2rem;
+  }
+  .section-badge {
+    font-size: 0.65rem;
+    padding: 0.15rem 0.5rem;
+  }
+  .simulator-header {
+    padding: 0.5rem 0.75rem;
+    gap: 0.5rem;
+  }
+  .simulator-controls {
+    gap: 0.4rem;
+  }
+}
+
+@media (max-width: 520px) {
+  .vp-paytable-wrap {
+    margin-left: -0.25rem;
+    margin-right: -0.25rem;
+  }
+  .vp-paytable-matrix {
+    font-size: 0.74rem;
+  }
+  .vp-paytable-matrix th,
+  .vp-paytable-matrix td {
+    padding: 0.4rem 0.32rem;
+  }
+  .vp-paytable-matrix th:nth-child(1),
+  .vp-paytable-matrix td:nth-child(1) { width: 68%; }
+  .vp-paytable-matrix th:nth-child(2),
+  .vp-paytable-matrix td:nth-child(2) { width: 32%; }
+
+  /* On phones the probability/return columns are the first thing
+     to go. The section badge already states 99.54% RTP, so the
+     total row is redundant in the compact matrix. */
+  .vp-paytable-matrix th:nth-child(3),
+  .vp-paytable-matrix td:nth-child(3),
+  .vp-paytable-matrix th:nth-child(4),
+  .vp-paytable-matrix td:nth-child(4) {
+    display: none;
+  }
+  .vp-paytable-matrix .vp-paytable-total {
+    display: none;
+  }
+
+  .table-felt { padding: 0.9rem; }
+  .card-row { gap: 0.45rem; }
+  .playing-card.vp-card {
+    width: 58px;
+    height: 84px;
+    border-radius: 8px;
+  }
+  .playing-card.vp-card .rank { font-size: 1.15rem; }
+  .playing-card.vp-card .suit { font-size: 1.7rem; }
+  .playing-card.vp-card .corner { font-size: 0.62rem; top: 4px; left: 5px; }
+  .playing-card.vp-card .corner.suit { top: auto; bottom: 4px; left: auto; right: 5px; }
+  .vp-held-stamp {
+    font-size: 0.6rem;
+    padding: 2px 6px;
+    border-width: 1.5px;
+  }
+}
+
+@media (max-width: 380px) {
+  .playing-card.vp-card {
+    width: 48px;
+    height: 72px;
+  }
+  .playing-card.vp-card .rank { font-size: 1rem; }
+  .playing-card.vp-card .suit { font-size: 1.45rem; }
+  .card-row { gap: 0.35rem; }
+  .vp-held-stamp { font-size: 0.52rem; padding: 1px 5px; letter-spacing: 0.05em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vp-paytable-matrix tbody tr.vp-row-win,
+  .vp-held-stamp {
+    animation: none;
+  }
+  .playing-card.vp-card {
+    transition: none;
+  }
+}

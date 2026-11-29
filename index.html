@@ -13,6 +13,7 @@
 <meta property="og:image" content="https://videopoker.iamthecasino.com/assets/logo.webp">
 <link rel="preload" href="styles.css" as="style">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="assets/vp-ui-polish.css">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -106,9 +107,9 @@
       </div>
 
       <div class="simulator-body">
-        <!-- Paytable (compact) -->
-        <div style="overflow-x: auto; margin-bottom: 1.5rem;">
-          <table class="paytable" role="table" aria-label="9/6 Jacks or Better Paytable (5 coins bet)">
+        <!-- Paytable (compact, always visible) -->
+        <div class="vp-paytable-wrap">
+          <table class="paytable vp-paytable-matrix" id="paytable" data-vp-paytable role="table" aria-label="9/6 Jacks or Better Paytable (5 coins bet)">
             <thead>
               <tr>
                 <th scope="col">Hand</th>
@@ -118,16 +119,16 @@
               </tr>
             </thead>
             <tbody>
-              <tr><td class="hand-name">Royal Flush</td><td class="payout">4,000</td><td>0.000025</td><td class="payout">1.98%</td></tr>
-              <tr><td class="hand-name">Straight Flush</td><td class="payout">250</td><td>0.000109</td><td class="payout">0.55%</td></tr>
-              <tr><td class="hand-name">Four of a Kind</td><td class="payout">125</td><td>0.002363</td><td class="payout">5.91%</td></tr>
-              <tr><td class="hand-name">Full House</td><td class="payout">45</td><td>0.011512</td><td class="payout">10.36%</td></tr>
-              <tr><td class="hand-name">Flush</td><td class="payout">30</td><td>0.011015</td><td class="payout">6.61%</td></tr>
-              <tr><td class="hand-name">Straight</td><td class="payout">20</td><td>0.011229</td><td class="payout">4.49%</td></tr>
-              <tr><td class="hand-name">Three of a Kind</td><td class="payout">15</td><td>0.074449</td><td class="payout">22.33%</td></tr>
-              <tr><td class="hand-name">Two Pair</td><td class="payout">10</td><td>0.129279</td><td class="payout">25.86%</td></tr>
-              <tr><td class="hand-name">Jacks or Better</td><td class="payout">5</td><td>0.214585</td><td class="payout">21.46%</td></tr>
-              <tr style="font-weight: 700; background: rgba(16,185,129,0.1);">
+              <tr data-vp-row-key="royal"><td class="hand-name">Royal Flush</td><td class="payout">4,000</td><td>0.000025</td><td class="payout">1.98%</td></tr>
+              <tr data-vp-row-key="sf"><td class="hand-name">Straight Flush</td><td class="payout">250</td><td>0.000109</td><td class="payout">0.55%</td></tr>
+              <tr data-vp-row-key="quads"><td class="hand-name">Four of a Kind</td><td class="payout">125</td><td>0.002363</td><td class="payout">5.91%</td></tr>
+              <tr data-vp-row-key="fh"><td class="hand-name">Full House</td><td class="payout">45</td><td>0.011512</td><td class="payout">10.36%</td></tr>
+              <tr data-vp-row-key="flush"><td class="hand-name">Flush</td><td class="payout">30</td><td>0.011015</td><td class="payout">6.61%</td></tr>
+              <tr data-vp-row-key="straight"><td class="hand-name">Straight</td><td class="payout">20</td><td>0.011229</td><td class="payout">4.49%</td></tr>
+              <tr data-vp-row-key="trips"><td class="hand-name">Three of a Kind</td><td class="payout">15</td><td>0.074449</td><td class="payout">22.33%</td></tr>
+              <tr data-vp-row-key="twopair"><td class="hand-name">Two Pair</td><td class="payout">10</td><td>0.129279</td><td class="payout">25.86%</td></tr>
+              <tr data-vp-row-key="highpair"><td class="hand-name">Jacks or Better</td><td class="payout">5</td><td>0.214585</td><td class="payout">21.46%</td></tr>
+              <tr data-vp-total="1" class="vp-paytable-total">
                 <td class="hand-name">Total</td><td class="payout">—</td><td>0.454675</td><td class="payout ev-positive">99.54%</td></tr>
             </tbody>
           </table>
@@ -157,7 +158,7 @@
             </div>
 
             <!-- Result message -->
-            <div id="result-message" style="text-align: center; margin-top: 1.5rem; min-height: 2.5rem; font-size: 1.1rem; font-weight: 600;"></div>
+            <div id="result-message" role="status" aria-live="polite" aria-atomic="true" style="text-align: center; margin-top: 1.5rem; min-height: 2.5rem; font-size: 1.1rem; font-weight: 600;"></div>
           </div>
         </div>
       </div>
@@ -240,6 +241,7 @@
 </footer>
 
 <!-- ======================================== GAME LOGIC ======================================== -->
+<script src="assets/vp-ui-polish.js"></script>
 <script>
 // ========================================
 // VIDEO POKER GAME ENGINE
@@ -261,6 +263,7 @@ let handsPlayed = 0;
 let netPL = 0;
 let autoPlay = false;
 let autoPlayInterval = null;
+let dealt = false;
 
 // DOM Elements
 const cardRow = document.getElementById('card-row');
@@ -322,7 +325,7 @@ function evaluateHand(cards) {
     JSON.stringify(ranks) === JSON.stringify([2,3,4,5,14]));
   
   const highCard = ranks[4];
-  const hasHighPair = Object.entries(rankCounts).some(([r, c]) => c >= 2 && RANK_VALUES[r] >= 11);
+  const hasHighPair = Object.entries(rankCounts).some(([r, c]) => c >= 2 && Number(r) >= 11);
   
   // Royal Flush
   if (isFlush && isStraight && highCard === 14 && ranks[0] === 10) {
@@ -520,48 +523,39 @@ function calculateHoldEV(cards, held) {
 // UI RENDERING
 // ========================================
 function renderCards() {
-  cardRow.innerHTML = '';
-  hand.forEach((card, i) => {
-    const div = document.createElement('div');
-    div.className = `playing-card ${card.suit === '♥' || card.suit === '♦' ? 'red' : 'black'} ${held[i] ? 'held' : ''}`;
-    div.dataset.index = i;
-    div.onclick = () => toggleHold(i);
-    div.innerHTML = `
-      <span class="corner rank">${card.rank}</span>
-      <span class="corner suit">${card.suit}</span>
-      <span class="rank">${card.rank}</span>
-      <span class="suit">${card.suit}</span>
-    `;
-    if (held[i]) {
-      const badge = document.createElement('span');
-      badge.className = 'hold-badge';
-      badge.textContent = 'HELD';
-      div.appendChild(badge);
-    }
-    cardRow.appendChild(div);
+  VPUIPolish.renderCards({
+    hand: hand,
+    held: held,
+    container: cardRow,
+    lang: 'en',
+    enabled: dealt,
+    onToggle: toggleHold
   });
-  
+
   // Update button states
   const anyHeld = held.some(h => h);
   const allHeld = held.every(h => h);
-  btnDraw.disabled = !anyHeld;
-  btnHoldAll.disabled = allHeld;
-  btnHoldNone.disabled = !anyHeld;
-  btnOptimal.disabled = false;
+  btnDraw.disabled = !dealt || !anyHeld;
+  btnHoldAll.disabled = !dealt || allHeld;
+  btnHoldNone.disabled = !dealt || !anyHeld;
+  btnOptimal.disabled = !dealt;
 }
 
 function toggleHold(i) {
+  if (!dealt) return;
   held[i] = !held[i];
   renderCards();
 }
 
 function toggleAllHolds(hold) {
+  if (!dealt) return;
   held = [hold, hold, hold, hold, hold];
   renderCards();
 }
 
 function applyOptimalHold() {
-  held = getOptimalHold(hand, 1200);
+  if (!dealt) return;
+  held = getOptimalHold(hand);
   renderCards();
 }
 
@@ -629,9 +623,7 @@ function updateStats() {
 }
 
 function showResult(message, isWin) {
-  resultMessage.textContent = message;
-  resultMessage.style.color = isWin ? 'var(--accent-green)' : 'var(--accent-red)';
-  setTimeout(() => { resultMessage.textContent = ''; }, 3000);
+  VPUIPolish.setResult(message, isWin);
 }
 
 // ========================================
@@ -649,6 +641,8 @@ function dealHand() {
   createDeck();
   hand = [];
   held = [false, false, false, false, false];
+  dealt = true;
+  VPUIPolish.clearRowHighlight();
   
   for (let i = 0; i < 5; i++) {
     hand.push(drawCard());
@@ -672,12 +666,14 @@ function drawCards() {
     }
   }
   held = [false, false, false, false, false];
+  dealt = false;
   
   renderCards();
   updateStats();
   
   // Evaluate final hand
   const result = evaluateHand(hand);
+  VPUIPolish.highlightRow(result);
   const win = result.payout;
   bankroll += win;
   netPL += win - betSize;
@@ -717,6 +713,13 @@ function toggleAutoPlay() {
 // INIT
 // ========================================
 function init() {
+  VPUIPolish.init({
+    table: document.getElementById('paytable'),
+    cardRow: cardRow,
+    resultMessage: resultMessage,
+    lang: 'en'
+  });
+  VPUIPolish.refreshPaytable();
   createDeck();
   renderLedger();
   updateStats();
@@ -728,9 +731,11 @@ function init() {
 document.addEventListener('keydown', (e) => {
   if (e.key >= '1' && e.key <= '5') {
     const i = parseInt(e.key) - 1;
-    if (!btnDeal.disabled || held[i]) toggleHold(i); // Allow hold toggle after deal
+    if (dealt) toggleHold(i);
   }
   if (e.key === ' ' && !btnDraw.disabled) {
+    const t = e.target;
+    if (t && t.closest && t.closest('.playing-card')) return;
     e.preventDefault();
     drawCards();
   }

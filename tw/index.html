@@ -7,6 +7,7 @@
 <meta name="description" content="可玩的 9/6 Jacks or Better 影音撲克，含最優策略提示、蒙地卡羅批次模擬器、完整 19 行禁忌矩陣。誠實數學，無大師廢話。">
 <link rel="canonical" href="https://videopoker.iamthecasino.com/tw/">
 <link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../assets/vp-ui-polish.css">
 </head>
 <body>
 
@@ -82,8 +83,8 @@
       </div>
 
       <div class="simulator-body">
-        <div style="overflow-x: auto; margin-bottom: 1.5rem;">
-          <table class="paytable" role="table" aria-label="9/6 Jacks or Better 賠率表 (5 幣注碼)">
+        <div class="vp-paytable-wrap">
+          <table class="paytable vp-paytable-matrix" id="paytable" data-vp-paytable role="table" aria-label="9/6 Jacks or Better 賠率表 (5 幣注碼)">
             <thead>
               <tr>
                 <th scope="col">牌型</th>
@@ -93,16 +94,16 @@
               </tr>
             </thead>
             <tbody>
-              <tr><td class="hand-name">皇家同花順</td><td class="payout">4,000</td><td>0.000025</td><td class="payout">1.98%</td></tr>
-              <tr><td class="hand-name">同花順</td><td class="payout">250</td><td>0.000109</td><td class="payout">0.55%</td></tr>
-              <tr><td class="hand-name">鐵支</td><td class="payout">125</td><td>0.002363</td><td class="payout">5.91%</td></tr>
-              <tr><td class="hand-name">葫蘆</td><td class="payout">45</td><td>0.011512</td><td class="payout">10.36%</td></tr>
-              <tr><td class="hand-name">同花</td><td class="payout">30</td><td>0.011015</td><td class="payout">6.61%</td></tr>
-              <tr><td class="hand-name">順子</td><td class="payout">20</td><td>0.011229</td><td class="payout">4.49%</td></tr>
-              <tr><td class="hand-name">三條</td><td class="payout">15</td><td>0.074449</td><td class="payout">22.33%</td></tr>
-              <tr><td class="hand-name">兩對</td><td class="payout">10</td><td>0.129279</td><td class="payout">25.86%</td></tr>
-              <tr><td class="hand-name">J 或更好</td><td class="payout">5</td><td>0.214585</td><td class="payout">21.46%</td></tr>
-              <tr style="font-weight: 700; background: rgba(16,185,129,0.1);">
+              <tr data-vp-row-key="royal"><td class="hand-name">皇家同花順</td><td class="payout">4,000</td><td>0.000025</td><td class="payout">1.98%</td></tr>
+              <tr data-vp-row-key="sf"><td class="hand-name">同花順</td><td class="payout">250</td><td>0.000109</td><td class="payout">0.55%</td></tr>
+              <tr data-vp-row-key="quads"><td class="hand-name">鐵支</td><td class="payout">125</td><td>0.002363</td><td class="payout">5.91%</td></tr>
+              <tr data-vp-row-key="fh"><td class="hand-name">葫蘆</td><td class="payout">45</td><td>0.011512</td><td class="payout">10.36%</td></tr>
+              <tr data-vp-row-key="flush"><td class="hand-name">同花</td><td class="payout">30</td><td>0.011015</td><td class="payout">6.61%</td></tr>
+              <tr data-vp-row-key="straight"><td class="hand-name">順子</td><td class="payout">20</td><td>0.011229</td><td class="payout">4.49%</td></tr>
+              <tr data-vp-row-key="trips"><td class="hand-name">三條</td><td class="payout">15</td><td>0.074449</td><td class="payout">22.33%</td></tr>
+              <tr data-vp-row-key="twopair"><td class="hand-name">兩對</td><td class="payout">10</td><td>0.129279</td><td class="payout">25.86%</td></tr>
+              <tr data-vp-row-key="highpair"><td class="hand-name">J 或更好</td><td class="payout">5</td><td>0.214585</td><td class="payout">21.46%</td></tr>
+              <tr data-vp-total="1" class="vp-paytable-total">
                 <td class="hand-name">總計</td><td class="payout">—</td><td>0.454675</td><td class="payout ev-positive">99.54%</td></tr>
             </tbody>
           </table>
@@ -118,7 +119,7 @@
               <button class="btn btn-primary" id="btn-optimal" onclick="applyOptimalHold()">最優保留</button>
             </div>
 
-            <div id="result-message" style="text-align: center; margin-top: 1.5rem; min-height: 2.5rem; font-size: 1.1rem; font-weight: 600;"></div>
+            <div id="result-message" role="status" aria-live="polite" aria-atomic="true" style="text-align: center; margin-top: 1.5rem; min-height: 2.5rem; font-size: 1.1rem; font-weight: 600;"></div>
           </div>
         </div>
       </div>
@@ -197,6 +198,7 @@
   </div>
 </footer>
 
+<script src="../assets/vp-ui-polish.js"></script>
 <script>
 // 直接複用主版本的邏輯，僅調整 UI 文字
 const SUITS = ['♠', '♥', '♦', '♣'];
@@ -212,6 +214,7 @@ let betSize = 5;
 let handsPlayed = 0;
 let netPL = 0;
 let autoPlay = false;
+let dealt = false;
 
 const cardRow = document.getElementById('card-row');
 const resultMessage = document.getElementById('result-message');
@@ -256,7 +259,7 @@ function evaluateHand(cards) {
   const isFlush = suits.every(s => s === suits[0]);
   const isStraight = (uniqueRanks === 5) && (ranks[4] - ranks[0] === 4 || JSON.stringify(ranks) === JSON.stringify([2,3,4,5,14]));
   const highCard = ranks[4];
-  const hasHighPair = Object.entries(rankCounts).some(([r, c]) => c >= 2 && [11,12,13,14].includes(r));
+  const hasHighPair = Object.entries(rankCounts).some(([r, c]) => c >= 2 && Number(r) >= 11);
   if (isFlush && isStraight && highCard === 14 && ranks[0] === 10) return { name: '皇家同花順', payout: 4000, rank: 9 };
   if (isFlush && isStraight) return { name: '同花順', payout: 250, rank: 8 };
   if (counts[0] === 4) return { name: '鐵支', payout: 125, rank: 7 };
@@ -269,25 +272,40 @@ function evaluateHand(cards) {
   return { name: '無', payout: 0, rank: 0 };
 }
 
+function buildBaseDeck() {
+  const base = [];
+  for (const suit of ['♠', '♥', '♦', '♣']) {
+    for (let i = 0; i < 13; i++) {
+      base.push({ rank: ['2','3','4','5','6','7','8','9','10','J','Q','K','A'][i], suit, value: [2,3,4,5,6,7,8,9,10,11,12,13,14][i] });
+    }
+  }
+  return base;
+}
+
 function getOptimalHold(cards) {
   let bestEV = -1;
   let bestHold = [false,false,false,false,false];
+  // Build the 47-card remainder once per hand, then copy it per rollout.
+  // This preserves the exact Monte Carlo distribution while avoiding
+  // rebuilding 52 card objects 160,000 times.
+  const baseDeck = buildBaseDeck();
+  const testDeck = createTestDeck(cards, baseDeck);
   for (let mask = 0; mask < 32; mask++) {
     const hold = [(mask & 1) !== 0, (mask & 2) !== 0, (mask & 4) !== 0, (mask & 8) !== 0, (mask & 16) !== 0];
-    const ev = calculateHoldEV(cards, hold);
+    const ev = calculateHoldEV(cards, hold, testDeck);
     if (ev > bestEV) { bestEV = ev; bestHold = hold; }
   }
   return bestHold;
 }
 
-function calculateHoldEV(cards, hold) {
+function calculateHoldEV(cards, hold, testDeck) {
   const heldCards = cards.filter((_, i) => hold[i]);
   const discardCount = 5 - heldCards.length;
   if (discardCount === 0) return evaluateHand(cards).payout;
   let totalEV = 0;
   const trials = 5000;
   for (let t = 0; t < trials; t++) {
-    const tempDeck = createTestDeck(cards, hold);
+    const tempDeck = testDeck.slice();
     const drawn = [];
     for (let i = 0; i < discardCount; i++) drawn.push(drawFromDeck(tempDeck));
     const finalHand = [...heldCards, ...drawn];
@@ -296,43 +314,36 @@ function calculateHoldEV(cards, hold) {
   return totalEV / trials;
 }
 
-function createTestDeck(originalCards, hold) {
+function createTestDeck(originalCards, baseDeck) {
   const used = new Set();
-  originalCards.forEach((c, i) => { if (hold[i]) used.add(`${c.rank}${c.suit}`); });
-  const testDeck = [];
-  for (const suit of ['♠', '♥', '♦', '♣']) {
-    for (let i = 0; i < 13; i++) {
-      const key = `${['2','3','4','5','6','7','8','9','10','J','Q','K','A'][i]}${suit}`;
-      if (!used.has(key)) testDeck.push({ rank: ['2','3','4','5','6','7','8','9','10','J','Q','K','A'][i], suit, value: [2,3,4,5,6,7,8,9,10,11,12,13,14][i] });
-    }
-  }
-  return testDeck;
+  // Exclude all five cards already dealt — not just the held ones —
+  // so a discarded card cannot be redrawn in the Monte Carlo rollout.
+  originalCards.forEach(c => used.add(`${c.rank}${c.suit}`));
+  return baseDeck.filter(c => !used.has(`${c.rank}${c.suit}`));
 }
 
 function drawFromDeck(deck) { return deck.splice(Math.floor(Math.random() * deck.length), 1)[0]; }
 
 function renderCards() {
-  const cardRow = document.getElementById('card-row');
-  cardRow.innerHTML = '';
-  hand.forEach((card, i) => {
-    const div = document.createElement('div');
-    div.className = `playing-card ${card.suit === '♥' || card.suit === '♦' ? 'red' : 'black'} ${held[i] ? 'held' : ''}`;
-    div.dataset.index = i;
-    div.onclick = () => toggleHold(i);
-    div.innerHTML = `<span class="corner rank">${card.rank}</span><span class="corner suit">${card.suit}</span><span class="rank">${card.rank}</span><span class="suit">${card.suit}</span>`;
-    if (held[i]) { const badge = document.createElement('span'); badge.className = 'hold-badge'; badge.textContent = '保留'; div.appendChild(badge); }
-    cardRow.appendChild(div);
+  VPUIPolish.renderCards({
+    container: cardRow,
+    hand: hand,
+    held: held,
+    lang: 'zh',
+    enabled: dealt,
+    onToggle: toggleHold
   });
   const anyHeld = held.some(h => h);
   const allHeld = held.every(h => h);
-  document.getElementById('btn-draw').disabled = !anyHeld;
-  document.getElementById('btn-hold-all').disabled = allHeld;
-  document.getElementById('btn-hold-none').disabled = !anyHeld;
+  btnDraw.disabled = !dealt || !anyHeld;
+  btnHoldAll.disabled = !dealt || allHeld;
+  btnHoldNone.disabled = !dealt || !anyHeld;
+  btnOptimal.disabled = !dealt;
 }
 
-function toggleHold(i) { held[i] = !held[i]; renderCards(); }
-function toggleAllHolds(hold) { held = [hold, hold, hold, hold, hold]; renderCards(); }
-function applyOptimalHold() { held = getOptimalHold(hand); renderCards(); }
+function toggleHold(i) { if (!dealt) return; held[i] = !held[i]; renderCards(); }
+function toggleAllHolds(hold) { if (!dealt) return; held = [hold, hold, hold, hold, hold]; renderCards(); }
+function applyOptimalHold() { if (!dealt) return; held = getOptimalHold(hand); renderCards(); }
 
 function updateStats() {
   document.getElementById('stat-bankroll').textContent = '$' + bankroll.toFixed(2);
@@ -348,10 +359,7 @@ function updateStats() {
 }
 
 function showResult(message, isWin) {
-  const el = document.getElementById('result-message');
-  el.textContent = message;
-  el.style.color = isWin ? 'var(--accent-green)' : 'var(--accent-red)';
-  setTimeout(() => { el.textContent = ''; }, 3000);
+  VPUIPolish.setResult(message, isWin);
 }
 
 function dealHand() {
@@ -359,7 +367,8 @@ function dealHand() {
   bankroll -= betSize;
   handsPlayed++;
   createDeck();
-  hand = []; held = [false, false, false, false, false];
+  hand = []; held = [false, false, false, false, false]; dealt = true;
+  VPUIPolish.clearRowHighlight();
   for (let i = 0; i < 5; i++) hand.push(drawCard());
   renderCards(); updateStats();
   showResult('選擇要保留的牌，然後點擊換牌', false);
@@ -368,9 +377,10 @@ function dealHand() {
 
 function drawCards() {
   for (let i = 0; i < 5; i++) if (!held[i]) hand[i] = drawCard();
-  held = [false, false, false, false, false];
+  held = [false, false, false, false, false]; dealt = false;
   renderCards(); updateStats();
   const result = evaluateHand(hand);
+  VPUIPolish.highlightRow(result);
   const win = result.payout;
   bankroll += win; netPL += win - betSize;
   updateStats();
@@ -388,14 +398,22 @@ function toggleAutoPlay() {
   if (autoPlay && bankroll >= betSize && document.getElementById('btn-deal').disabled === false) dealHand();
 }
 
-let betSize = 5;
 document.addEventListener('keydown', (e) => {
-  if (e.key >= '1' && e.key <= '5') { const i = parseInt(e.key) - 1; if (!document.getElementById('btn-deal').disabled || held[i]) toggleHold(i); }
-  if (e.key === ' ' && !document.getElementById('btn-draw').disabled) { e.preventDefault(); drawCards(); }
+  if (e.key >= '1' && e.key <= '5') { const i = parseInt(e.key) - 1; if (dealt) toggleHold(i); }
+  if (e.key === ' ' && !document.getElementById('btn-draw').disabled) { const t = e.target; if (t && t.closest && t.closest('.playing-card')) return; e.preventDefault(); drawCards(); }
   if (e.key === 'd' || e.key === 'D') { if (!document.getElementById('btn-deal').disabled) dealHand(); }
 });
 
-document.addEventListener('DOMContentLoaded', () => { createDeck(); updateStats(); setTimeout(dealHand, 300); });
+document.addEventListener('DOMContentLoaded', () => {
+  VPUIPolish.init({
+    table: document.getElementById('paytable'),
+    cardRow: cardRow,
+    resultMessage: resultMessage,
+    lang: 'zh'
+  });
+  VPUIPolish.refreshPaytable();
+  createDeck(); updateStats(); setTimeout(dealHand, 300);
+});
 </script>
 </body>
 </html>
