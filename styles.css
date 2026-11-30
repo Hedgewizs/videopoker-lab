@@ -294,6 +294,46 @@ body {
   min-height: 400px;
 }
 
+/* Paytable switcher */
+.preset-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  margin: 0 0 1.25rem;
+  padding: 0.9rem 1.1rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.preset-bar label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.preset-bar select {
+  min-width: 260px;
+  max-width: 100%;
+  background: #0f1729;
+  color: var(--text);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  padding: 0.65rem 0.8rem;
+  font: inherit;
+  font-size: 0.9rem;
+}
+.preset-bar select:focus {
+  outline: 2px solid var(--accent-green);
+  outline-offset: 2px;
+}
+.preset-note {
+  color: var(--text-dim);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
 /* ========================================
    TABLE LAYOUT (for video poker, blackjack, etc.)
    ======================================== */
@@ -921,3 +961,127 @@ body {
 ::-webkit-scrollbar-track { background: var(--bg); }
 ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--border-light); }
+
+/* ============================================================
+   DAILY GAUNTLET (Phase 7)
+   ============================================================ */
+.daily-wrap { max-width: 980px; margin: 0 auto; }
+.daily-meta {
+  display: flex; flex-wrap: wrap; gap: .6rem 1.2rem; align-items: center;
+  justify-content: center; margin: 0 auto 1.25rem; color: var(--text-muted);
+  font-size: .9rem;
+}
+.daily-meta .pill {
+  display: inline-flex; align-items: center; gap: .4rem;
+  padding: .35rem .7rem; border: 1px solid var(--border);
+  border-radius: 999px; background: var(--bg-card); color: var(--text);
+}
+.daily-meta .pill strong { color: var(--accent-gold); }
+.daily-progress { margin: 0 0 1.25rem; }
+.daily-progress-top {
+  display: flex; justify-content: space-between; gap: 1rem;
+  font-size: .85rem; color: var(--text-muted); margin-bottom: .4rem;
+}
+.daily-progress-bar {
+  height: 8px; border-radius: 999px; background: #0f1729;
+  border: 1px solid var(--border); overflow: hidden;
+}
+.daily-progress-fill {
+  height: 100%; width: 0%; border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent-gold), var(--accent-green));
+  transition: width .25s ease;
+}
+.daily-stage {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1.25rem;
+}
+.daily-stage .card-row { margin-bottom: 1rem; }
+.daily-stage .playing-card { cursor: pointer; }
+.daily-actions {
+  display: flex; flex-wrap: wrap; gap: .75rem; justify-content: center;
+  margin-top: .75rem;
+}
+.daily-hint {
+  text-align: center; color: var(--text-muted); font-size: .85rem;
+  margin-top: .75rem;
+}
+.daily-result {
+  margin-top: 1.25rem; border-top: 1px solid var(--border); padding-top: 1.25rem;
+}
+.daily-grade {
+  display: inline-flex; align-items: center; gap: .45rem;
+  padding: .35rem .8rem; border-radius: 999px; font-weight: 800;
+  font-size: .85rem; letter-spacing: .02em; margin-bottom: .9rem;
+}
+.daily-grade.green { background: rgba(16,185,129,.15); color: #34d399; border: 1px solid rgba(16,185,129,.45); }
+.daily-grade.yellow { background: rgba(245,158,11,.15); color: #fbbf24; border: 1px solid rgba(245,158,11,.45); }
+.daily-grade.red { background: rgba(239,68,68,.15); color: #f87171; border: 1px solid rgba(239,68,68,.45); }
+.daily-result-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: .75rem; margin: .75rem 0;
+}
+.daily-result-item {
+  background: #0f1729; border: 1px solid var(--border);
+  border-radius: 10px; padding: .65rem .8rem;
+}
+.daily-result-label { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); }
+.daily-result-value { font-size: 1.05rem; font-weight: 700; color: var(--text); margin-top: .15rem; }
+.daily-result-value.green { color: #34d399; }
+.daily-result-value.yellow { color: #fbbf24; }
+.daily-result-value.red { color: #f87171; }
+.daily-hold-list { color: var(--text); font-size: .9rem; line-height: 1.6; }
+.daily-hold-list .chip {
+  display: inline-block; margin: .12rem .2rem .12rem 0; padding: .12rem .45rem;
+  border-radius: 6px; background: #0b1120; border: 1px solid var(--border);
+  font-weight: 700;
+}
+.daily-hold-list .chip.red { color: #f87171; }
+.daily-hold-list .chip.black { color: #e2e8f0; }
+.daily-tie-list { color: var(--text-muted); font-size: .85rem; line-height: 1.7; }
+.daily-why {
+  margin-top: .9rem; padding: .75rem .9rem; border-radius: 10px;
+  background: rgba(245,158,11,.07); border: 1px solid rgba(245,158,11,.25);
+  color: var(--text-muted); font-size: .86rem;
+}
+.daily-why strong { color: var(--accent-gold); }
+.daily-summary {
+  margin-top: 1.25rem; padding: 1.25rem; border-radius: var(--radius);
+  background: var(--bg-card); border: 1px solid var(--border);
+}
+.daily-summary h3 { margin-bottom: .5rem; }
+.daily-emojis { font-size: 1.8rem; letter-spacing: .12em; margin: .35rem 0 .75rem; }
+.daily-summary-stats {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: .75rem; margin: .75rem 0;
+}
+.daily-share {
+  display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-top: .9rem;
+}
+.daily-share textarea {
+  flex: 1 1 340px; min-height: 92px; resize: vertical;
+  background: #0b1120; color: var(--text); border: 1px solid var(--border);
+  border-radius: 10px; padding: .65rem .75rem; font: inherit; font-size: .82rem;
+  line-height: 1.5;
+}
+.daily-paytable { margin-top: 1.5rem; }
+.daily-paytable table { width: 100%; border-collapse: collapse; font-size: .86rem; }
+.daily-paytable th, .daily-paytable td { padding: .45rem .5rem; border-bottom: 1px solid var(--border); text-align: right; }
+.daily-paytable th:first-child, .daily-paytable td:first-child { text-align: left; }
+.daily-paytable thead th { color: var(--text-muted); font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; }
+.daily-paytable tfoot td { font-weight: 800; border-top: 2px solid var(--border); border-bottom: none; }
+.daily-bench {
+  margin-top: 1.5rem; padding: 1rem; border-radius: var(--radius);
+  background: var(--bg-card); border: 1px solid var(--border);
+}
+.daily-bench h3 { font-size: 1rem; margin-bottom: .35rem; }
+.daily-bench p { color: var(--text-muted); font-size: .82rem; }
+.daily-bench .bench-out { margin-top: .5rem; color: var(--text); font-weight: 700; }
+.daily-hidden { display: none !important; }
+.daily-source { margin-top: .75rem; font-size: .8rem; color: var(--text-muted); }
+.daily-source a { color: var(--accent-gold); }
+@media (max-width: 640px) {
+  .daily-stage { padding: .9rem; }
+  .daily-stage .playing-card { width: 62px; height: 90px; }
+  .daily-stage .playing-card .rank { font-size: 1.4rem; }
+  .daily-emojis { font-size: 1.4rem; }
+}

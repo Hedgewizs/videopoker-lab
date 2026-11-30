@@ -4,9 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>批次實驗室 — 影音撲克實驗室</title>
-<meta name="description" content="9/6 Jacks or Better 蒙地卡羅批次模擬器。自動運行 10,000–100,000 手，即時追蹤 RTP 收斂與變異數。">
-<link rel="canonical" href="https://videopoker.iamthecasino.com/tw/batch.html">
+<meta name="description" content="精確 EV 批次模擬：每手都以精確求解器挑選最優保留，涵蓋 9/6 Jacks or Better、8/5 Bonus Poker、9/6 Double Double Bonus 與 6/5 Jacks or Better。即時追蹤 RTP 收斂與變異數。">
+
 <link rel="stylesheet" href="../styles.css">
+<link rel="canonical" href="https://videopoker.iamthecasino.com/tw/batch.html">
+<link rel="alternate" hreflang="en" href="https://videopoker.iamthecasino.com/batch.html">
+<link rel="alternate" hreflang="zh-Hant" href="https://videopoker.iamthecasino.com/tw/batch.html">
+<link rel="alternate" hreflang="x-default" href="https://videopoker.iamthecasino.com/batch.html">
 </head>
 <body>
 
@@ -16,15 +20,16 @@
       <span class="brand-icon">🎴</span>
       <span class="brand-text">影音撲克實驗室</span>
     </a>
-    <nav class="nav-tabs" role="tablist" aria-label="主要分頁">
+    <nav class="nav-tabs" role="tablist" aria-label="主要區段">
       <a href="index.html" class="nav-tab" role="tab" aria-selected="false">模擬器</a>
       <a href="guide.html" class="nav-tab" role="tab" aria-selected="false">策略與禁忌</a>
       <a href="batch.html" class="nav-tab active" role="tab" aria-selected="true">批次實驗室</a>
+      <a href="daily.html" class="nav-tab" role="tab" aria-selected="false">每日挑戰</a>
       <a href="about.html" class="nav-tab" role="tab" aria-selected="false">關於</a>
     </nav>
     <div class="lang-switch" role="group" aria-label="語言">
       <a href="../batch.html" class="lang-btn" aria-pressed="false">EN</a>
-      <a href="index.html" class="lang-btn active" aria-pressed="true">中</a>
+      <a href="batch.html" class="lang-btn active" aria-pressed="true">中</a>
     </div>
   </div>
 </header>
@@ -33,52 +38,50 @@
 
   <header class="page-hero">
     <h1 class="page-title">批次實驗室</h1>
-    <p class="page-subtitle">9/6 Jacks or Better 蒙地卡羅批次模擬器。自動運行 10,000–100,000 手最優策略，即時追蹤 RTP 收斂、變異數與回撤。</p>
+    <p class="page-subtitle">四種已驗證賠付表的精確批次模擬。每手都用精確求解器挑選最優保留，沒有蒙地卡羅保留近似；即時追蹤 RTP 收斂與變異數。</p>
   </header>
 
   <section class="section" aria-labelledby="config-title">
     <div class="section-header">
       <span class="section-icon">⚙️</span>
-      <h2 id="config-title" class="section-title">模擬設定</h2>
+      <h2 class="section-title" id="config-title">模擬設定</h2>
     </div>
 
     <div class="simulator-config" role="form" aria-label="模擬設定">
       <div class="config-group">
-        <label for="batch-hands">總模擬手數</label>
-        <input type="number" id="batch-hands" value="10000" min="1000" max="100000" step="1000" aria-describedby="hands-help">
-        <span id="hands-help" style="font-size: 0.75rem; color: var(--text-dim);">1,000–100,000 手</span>
+        <label for="batch-hands">模擬手數</label>
+        <input type="number" id="batch-hands" value="1000" min="100" max="100000" step="100" aria-describedby="hands-help">
+        <span id="hands-help" style="font-size: 0.75rem; color: var(--text-dim);">100–100,000 手；每手皆精確求解</span>
       </div>
       <div class="config-group">
-        <label for="batch-bet">每手注碼 ($)</label>
+        <label for="batch-bet">每手注碼</label>
         <input type="number" id="batch-bet" value="5" min="1" max="500" step="1" aria-describedby="bet-help">
-        <span id="bet-help" style="font-size: 0.75rem; color: var(--text-dim);">標準 5 幣注碼</span>
+        <span id="bet-help" style="font-size: 0.75rem; color: var(--text-dim);">5 枚硬幣 = 1 注</span>
       </div>
       <div class="config-group">
         <label for="batch-speed">模擬速度</label>
         <select id="batch-speed" aria-describedby="speed-help">
-          <option value="fast" selected>極速 (無 UI 更新)</option>
-          <option value="visual">視覺化 (100 手/秒)</option>
-          <option value="realtime">即時 (10 手/秒)</option>
+          <option value="fast" selected>極速（無 UI 更新）</option>
+          <option value="visual">視覺化（每 50 手更新）</option>
+          <option value="realtime">慢速（每 10 手更新）</option>
         </select>
-        <span id="speed-help" style="font-size: 0.75rem; color: var(--text-dim);">極速約 2 秒完成 10 萬手</span>
+        <span id="speed-help" style="font-size: 0.75rem; color: var(--text-dim);">精確求解較慢；1,000 手約需 10–15 秒</span>
       </div>
       <div class="config-group">
-        <label for="batch-paytable">賠率表</label>
+        <label for="batch-paytable">賠付表</label>
         <select id="batch-paytable" aria-describedby="pt-help">
-          <option value="96JoB" selected>9/6 Jacks or Better (99.54%)</option>
-          <option value="85BP">8/5 Bonus Poker (99.17%)</option>
-          <option value="97DB">9/7 Double Bonus (99.11%)</option>
-          <option value="107DB">10/7 Double Bonus (100.17%)</option>
-          <option value="FPDW">全付費 Deuces Wild (100.76%)</option>
-          <option value="NSUD">Not So Ugly Deuces (99.73%)</option>
+          <option value="job-9-6" selected>9/6 Jacks or Better（99.5439%）</option>
+          <option value="bp-8-5">8/5 Bonus Poker（99.1660%）</option>
+          <option value="ddb-9-6">9/6 Double Double Bonus（98.9808%）</option>
+          <option value="job-6-5">6/5 Jacks or Better（94.9961%）</option>
         </select>
-        <span id="pt-help" style="font-size: 0.75rem; color: var(--text-dim);">括號內為理論 RTP</span>
+        <span id="pt-help" style="font-size: 0.75rem; color: var(--text-dim);">括號內為依公開組合數重算的精確 RTP</span>
       </div>
     </div>
 
-    <div style="text-align: center; margin-top: 1.5rem;">
-      <button class="btn btn-primary btn-lg" id="btn-start-batch" onclick="startBatch()">開始批次模擬</button>
-      <button class="btn btn-secondary btn-lg" id="btn-stop-batch" onclick="stopBatch()" disabled style="margin-left: 1rem;">停止</button>
+    <div style="text-align: center; margin-top: 1.25rem;">
+      <button class="btn btn-primary" id="btn-start-batch" onclick="startBatch()">開始批次模擬</button>
+      <button class="btn btn-secondary" id="btn-stop-batch" onclick="stopBatch()" disabled style="margin-left: 1rem;">停止</button>
     </div>
 
     <div class="progress-wrap" id="batch-progress">
@@ -95,7 +98,7 @@
   <section class="section" aria-labelledby="results-title">
     <div class="section-header">
       <span class="section-icon">📊</span>
-      <h2 id="results-title" class="section-title">即時結果</h2>
+      <h2 class="section-title" id="results-title">即時結果</h2>
     </div>
 
     <div class="simulator-results" id="batch-results">
@@ -104,29 +107,27 @@
       <div class="result-card"><div class="result-label">總贏得</div><div class="result-value" id="res-won">$0.00</div></div>
       <div class="result-card"><div class="result-label">淨損益</div><div class="result-value" id="res-net">$0.00</div></div>
       <div class="result-card"><div class="result-label">實際 RTP</div><div class="result-value" id="res-rtp">—</div></div>
-      <div class="result-card"><div class="result-label">理論 RTP</div><div class="result-value" id="res-theo">99.54%</div></div>
+      <div class="result-card"><div class="result-label">理論 RTP</div><div class="result-value" id="res-theo">—</div></div>
       <div class="result-card"><div class="result-label">變異數</div><div class="result-value" id="res-var">—</div></div>
       <div class="result-card"><div class="result-label">標準差</div><div class="result-value" id="res-sd">—</div></div>
-      <div class="result-card"><div class="result-label">最大回撤</div><div class="result-value ev-negative" id="res-dd">$0.00</div></div>
-      <div class="result-card"><div class="result-label">最高峰值</div><div class="result-value ev-positive" id="res-peak">$0.00</div></div>
+      <div class="result-card"><div class="result-label">最大回撤</div><div class="result-value" id="res-dd">$0.00</div></div>
+      <div class="result-card"><div class="result-label">最高峰值</div><div class="result-value" id="res-peak">$0.00</div></div>
     </div>
 
-    <div style="margin-top: 1.5rem; text-align: center;">
-      <button class="btn btn-secondary" onclick="resetBatch()">重置模擬</button>
+    <div style="margin-top: 1rem;">
+      <button class="btn btn-secondary" onclick="resetBatch()">重置</button>
     </div>
   </section>
 
-  <section class="section">
+  <section class="section" aria-labelledby="chart-title">
     <div class="section-header">
       <span class="section-icon">📈</span>
-      <h2 class="section-title">RTP 收斂曲線</h2>
+      <h2 class="section-title" id="chart-title">RTP 收斂</h2>
     </div>
-    <p style="color: var(--text-muted); font-size: 0.9rem; text-align: center; max-width: 800px; margin: 0 auto 1.5rem;">
-      隨著手數增加，實際 RTP (藍線) 應收斂至理論 RTP (綠虛線)。大數法則保證收斂，但短期變異數可能導致顯著偏離。
-    </p>
-    <div style="height: 300px; position: relative;">
-      <canvas id="rtp-chart" width="100%" height="300" style="width: 100%; height: 300px;"></canvas>
+    <div style="position: relative; height: 320px;">
+      <canvas id="rtp-chart"></canvas>
     </div>
+    <p style="font-size: 0.75rem; color: var(--text-dim); margin-top: 0.5rem;">實際 RTP 會隨手數增加而收斂到理論值；短期波動屬正常變異。</p>
   </section>
 
 </main>
@@ -136,13 +137,13 @@
     <nav class="footer-links" aria-label="網站群">
       <a href="https://iamthecasino.com/">I Am The Casino</a>
       <span class="divider">|</span>
-      <a href="https://cruise.iamthecasino.com/">賭場巡航家</a>
+      <a href="https://cruise.iamthecasino.com/">賭場郵輪</a>
       <span class="divider">|</span>
       <a href="https://options.iamthecasino.com/">選擇權嚮導</a>
       <span class="divider">|</span>
-      <a href="https://blackjack.iamthecasino.com/">21點實驗室</a>
+      <a href="https://blackjack.iamthecasino.com/">21 點實驗室</a>
       <span class="divider">|</span>
-      <a href="https://craps.iamthecasino.com/">骰寶實驗室</a>
+      <a href="https://craps.iamthecasino.com/">雙骰實驗室</a>
       <span class="divider">|</span>
       <a href="https://baccarat.iamthecasino.com/">百家樂實驗室</a>
       <span class="divider">|</span>
@@ -150,24 +151,21 @@
       <span class="divider">|</span>
       <a href="https://slots.iamthecasino.com/">角子機實驗室</a>
     </nav>
-    <p class="footer-copyright">© 2026 影音撲克實驗室 · <span style="color: var(--text-muted);">開源 (CC0)</span></p>
+    <p class="footer-copyright">© 2026 影音撲克實驗室</p>
     <p class="footer-disclaimer"><strong>免責聲明：</strong> 僅供教學模擬 — 非賭博建議。影音撲克有固定莊家優勢；無策略能在無正期望值賠率表或優惠下克服負期望值。請負責任遊玩。</p>
   </div>
 </footer>
 
+<script src="../assets/vp-engine.js"></script>
 <script>
-const PAYTABLES = {
-  '96JoB': { name: '9/6 Jacks or Better', rtp: 0.9954, royal: 4000, sf: 250, quads: 125, fh: 45, flush: 30, straight: 20, trips: 15, twopair: 10, jacks: 5 },
-  '85BP': { name: '8/5 Bonus Poker', rtp: 0.9917, royal: 4000, sf: 250, quads: 125, fh: 40, flush: 25, straight: 20, trips: 15, twopair: 10, jacks: 5 },
-  '97DB': { name: '9/7 Double Bonus', rtp: 0.9911, royal: 4000, sf: 250, quads: 125, fh: 45, flush: 30, straight: 20, trips: 15, twopair: 10, jacks: 5 },
-  '107DB': { name: '10/7 Double Bonus', rtp: 1.0017, royal: 4000, sf: 250, quads: 125, fh: 45, flush: 30, straight: 20, trips: 15, twopair: 10, jacks: 5 },
-  'FPDW': { name: 'Full-Pay Deuces Wild', rtp: 1.0076, royal: 4000, sf: 250, quads: 125, fh: 45, flush: 30, straight: 20, trips: 15, twopair: 10, jacks: 5 },
-  'NSUD': { name: 'Not So Ugly Deuces', rtp: 0.9973, royal: 4000, sf: 250, quads: 125, fh: 45, flush: 30, straight: 20, trips: 15, twopair: 10, jacks: 5 }
-};
+// ========================================
+// 批次模擬引擎（共用精確引擎）
+// ========================================
 
-const SUITS = ['♠', '♥', '♦', '♣'];
-const RANKS = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
-const RANK_VALUES = { '2':2,'3':3,'4':4,'5':5,'6':6,'7':7,'8':8,'9':9,'10':10,'J':11,'Q':12,'K':13,'A':14 };
+const PAYTABLES = VP.PRESETS;
+const SUITS = VP.SUITS;
+const RANKS = VP.RANKS;
+const RANK_VALUES = VP.RANK_VALUES;
 
 let batchRunning = false;
 let batchStopped = false;
@@ -183,9 +181,9 @@ const handsDone = document.getElementById('batch-hands-done');
 
 function createDeck() {
   const deck = [];
-  for (const suit of ['♠', '♥', '♦', '♣']) {
+  for (const suit of SUITS) {
     for (let i = 0; i < 13; i++) {
-      deck.push({ rank: ['2','3','4','5','6','7','8','9','10','J','Q','K','A'][i], suit, value: [2,3,4,5,6,7,8,9,10,11,12,13,14][i] });
+      deck.push({ rank: RANKS[i], suit, value: RANK_VALUES[RANKS[i]] });
     }
   }
   for (let i = deck.length - 1; i > 0; i--) {
@@ -195,75 +193,18 @@ function createDeck() {
   return deck;
 }
 
-function evaluateHand(cards, paytable) {
-  const ranks = cards.map(c => c.value).sort((a,b) => a-b);
-  const suits = cards.map(c => c.suit);
-  const rankCounts = {};
-  ranks.forEach(r => rankCounts[r] = (rankCounts[r] || 0) + 1);
-  const counts = Object.values(rankCounts).sort((a,b) => b-a);
-  const uniqueRanks = Object.keys(rankCounts).length;
-  const isFlush = suits.every(s => s === suits[0]);
-  const isStraight = (uniqueRanks === 5) && (ranks[4] - ranks[0] === 4 || JSON.stringify(ranks) === JSON.stringify([2,3,4,5,14]));
-  const highCard = ranks[4];
-  const hasHighPair = Object.entries(rankCounts).some(([r, c]) => c >= 2 && [11,12,13,14].includes(r));
-  if (isFlush && isStraight && highCard === 14 && ranks[0] === 10) return paytable.royal;
-  if (isFlush && isStraight) return paytable.sf;
-  if (counts[0] === 4) return paytable.quads;
-  if (counts[0] === 3 && counts[1] === 2) return paytable.fh;
-  if (isFlush) return paytable.flush;
-  if (isStraight) return paytable.straight;
-  if (counts[0] === 3) return paytable.trips;
-  if (counts[0] === 2 && counts[1] === 2) return paytable.twopair;
-  if (hasHighPair) return paytable.jacks;
-  return 0;
-}
-
-function getOptimalHold(cards, paytable) {
-  let bestEV = -1; let bestHold = [false,false,false,false,false];
-  for (let mask = 0; mask < 32; mask++) {
-    const hold = [(mask & 1) !== 0, (mask & 2) !== 0, (mask & 4) !== 0, (mask & 8) !== 0, (mask & 16) !== 0];
-    const ev = calculateHoldEV(cards, hold, paytable);
-    if (ev > bestEV) { bestEV = ev; bestHold = hold; }
-  }
-  return bestHold;
-}
-
-function calculateHoldEV(cards, hold, paytable) {
-  const heldCards = cards.filter((_, i) => hold[i]);
-  const discardCount = 5 - heldCards.length;
-  if (discardCount === 0) return evaluateHand(cards, paytable);
-  let totalEV = 0; const trials = 2000;
-  for (let t = 0; t < trials; t++) {
-    const tempDeck = createTestDeck(cards, hold);
-    const drawn = [];
-    for (let i = 0; i < discardCount; i++) drawn.push(drawFromDeck(tempDeck));
-    const finalHand = [...heldCards, ...drawn];
-    totalEV += evaluateHand(finalHand, paytable);
-  }
-  return totalEV / trials;
-}
-
-function createTestDeck(originalCards, hold) {
-  const used = new Set();
-  originalCards.forEach((c, i) => { if (hold[i]) used.add(`${c.rank}${c.suit}`); });
-  const testDeck = [];
-  for (const suit of ['♠', '♥', '♦', '♣']) {
-    for (let i = 0; i < 13; i++) {
-      const key = `${['2','3','4','5','6','7','8','9','10','J','Q','K','A'][i]}${suit}`;
-      if (!used.has(key)) testDeck.push({ rank: ['2','3','4','5','6','7','8','9','10','J','Q','K','A'][i], suit, value: [2,3,4,5,6,7,8,9,10,11,12,13,14][i] });
-    }
-  }
-  return testDeck;
-}
-
-function drawFromDeck(deck) { return deck.splice(Math.floor(Math.random() * deck.length), 1)[0]; }
-
-function playOneHand(paytable) {
+// 精確 5 幣派彩（籌碼）。引擎逐張列舉所有補牌，沒有蒙地卡羅近似。
+function playOneHand(presetId) {
   const deck = createDeck();
-  const hand = [deck.pop(), deck.pop(), deck.pop(), deck.pop(), deck.pop()];
-  const hold = getOptimalHold(hand, paytable);
-  for (let i = 0; i < 5; i++) if (!hold[i]) hand[i] = deck.pop();
-  return evaluateHand(hand, paytable);
+  const hand = deck.slice(0, 5);
+  const sol = VP.solveExact(hand, presetId);
+  const held = sol.hold;
+  const drawCount = 5 - held.filter(Boolean).length;
+  const draw = deck.slice(5, 5 + drawCount);
+  const final = [];
+  for (let i = 0; i < 5; i++) if (held[i]) final.push(hand[i]);
+  for (let i = 0; i < draw.length; i++) final.push(draw[i]);
+  return VP.evaluate(final, presetId).pay5;
 }
 
 function initChart() {
@@ -294,31 +235,40 @@ function updateChart(hands, actualRTP, theoreticalRTP) {
 }
 
 async function startBatch() {
-  const totalHands = parseInt(document.getElementById('batch-hands').value) || 10000;
+  if (batchRunning) return;
+  const totalHands = parseInt(document.getElementById('batch-hands').value, 10) || 1000;
   const betSize = parseFloat(document.getElementById('batch-bet').value) || 5;
   const speed = document.getElementById('batch-speed').value;
-  const paytableKey = document.getElementById('batch-paytable').value;
-  const paytable = PAYTABLES[paytableKey];
+  const presetId = document.getElementById('batch-paytable').value;
+  const preset = PAYTABLES[presetId];
+  const creditValue = betSize / 5;
 
   batchRunning = true; batchStopped = false;
   btnStart.disabled = true; btnStop.disabled = false;
   progressWrap.classList.add('visible'); rtpHistory = [];
 
-  let completed = 0; let totalWagered = 0; let totalWon = 0; let wins = [];
-  const updateInterval = speed === 'fast' ? 1000 : (speed === 'visual' ? 50 : 5);
+  let completed = 0; let totalWagered = 0; let totalWon = 0;
+  let wins = [];
+  const updateInterval = speed === 'fast' ? 250 : (speed === 'visual' ? 50 : 10);
   let handsSinceUpdate = 0;
 
   for (let h = 0; h < totalHands && !batchStopped; h++) {
-    const win = playOneHand(paytable);
+    const win = playOneHand(presetId) * creditValue;
     totalWagered += betSize; totalWon += win; completed++; wins.push(win);
 
     if (++handsSinceUpdate >= updateInterval || h === totalHands - 1) {
       const actualRTP = totalWagered > 0 ? (totalWon / totalWagered * 100) : 0;
       const net = totalWon - totalWagered;
-      const variance = wins.length > 1 ? wins.reduce((a, b) => a + Math.pow(b - betSize * paytable.rtp, 2), 0) / wins.length : 0;
+      const variance = wins.length > 1 ? wins.reduce((a, b) => a + Math.pow(b - betSize * preset.rtp, 2), 0) / wins.length : 0;
       const sd = Math.sqrt(variance);
-      const maxDD = Math.min(...wins.map((w, i) => wins.slice(0, i+1).reduce((a, b) => a + b, 0) - (i+1) * betSize));
-      const peak = Math.max(...wins.map((w, i) => wins.slice(0, i+1).reduce((a, b) => a + b, 0) - (i+1) * betSize));
+
+      // 逐手累積權益，O(n) 求最大回撤與峰值
+      let equity = 0, peak = 0, maxDD = 0;
+      for (let i = 0; i < wins.length; i++) {
+        equity += wins[i] - betSize;
+        if (equity > peak) peak = equity;
+        if (equity - peak < maxDD) maxDD = equity - peak;
+      }
 
       document.getElementById('res-hands').textContent = completed.toLocaleString();
       document.getElementById('res-wagered').textContent = '$' + totalWagered.toLocaleString();
@@ -326,19 +276,18 @@ async function startBatch() {
       document.getElementById('res-net').textContent = (net >= 0 ? '+' : '') + '$' + net.toLocaleString();
       document.getElementById('res-net').className = 'result-value ' + (net >= 0 ? 'ev-positive' : 'ev-negative');
       document.getElementById('res-rtp').textContent = actualRTP.toFixed(4) + '%';
-      document.getElementById('res-rtp').className = 'result-value ' + (actualRTP >= paytable.rtp * 100 ? 'ev-positive' : 'ev-negative');
-      document.getElementById('res-theo').textContent = (paytable.rtp * 100).toFixed(2) + '%';
+      document.getElementById('res-rtp').className = 'result-value ' + (actualRTP >= preset.rtp * 100 ? 'ev-positive' : 'ev-negative');
+      document.getElementById('res-theo').textContent = VP.pct(preset.rtp, 4);
       document.getElementById('res-var').textContent = variance.toFixed(2);
       document.getElementById('res-sd').textContent = sd.toFixed(2);
       document.getElementById('res-dd').textContent = '$' + maxDD.toLocaleString();
       document.getElementById('res-peak').textContent = '$' + peak.toLocaleString();
 
-      progressFill.style.width = (completed / totalHands * 100) + '%';
-      progressText.textContent = `模擬中... ${((completed / totalHands) * 100).toFixed(1)}%`;
-      handsDone.textContent = `${completed.toLocaleString()} / ${totalHands.toLocaleString()}`;
+      progressFill.style.width = ((completed / totalHands) * 100).toFixed(1) + '%';
+      progressText.textContent = '模擬中… ' + ((completed / totalHands) * 100).toFixed(1) + '%';
+      handsDone.textContent = completed.toLocaleString() + ' / ' + totalHands.toLocaleString();
 
-      if (chart) updateChart(completed, actualRTP, paytable.rtp * 100);
-      else if (completed === 1) initChart();
+      updateChart(completed, actualRTP, preset.rtp * 100);
 
       handsSinceUpdate = 0;
       await new Promise(r => setTimeout(r, 0));
@@ -352,225 +301,35 @@ async function startBatch() {
 }
 
 function stopBatch() { batchStopped = true; }
+
 function resetBatch() {
   batchStopped = true; batchRunning = false; rtpHistory = [];
   document.getElementById('res-hands').textContent = '0';
   document.getElementById('res-wagered').textContent = '$0.00';
   document.getElementById('res-won').textContent = '$0.00';
   document.getElementById('res-net').textContent = '$0.00';
+  document.getElementById('res-net').className = 'result-value';
   document.getElementById('res-rtp').textContent = '—';
+  document.getElementById('res-rtp').className = 'result-value';
+  document.getElementById('res-theo').textContent = VP.pct(PAYTABLES[document.getElementById('batch-paytable').value].rtp, 4);
   document.getElementById('res-var').textContent = '—';
   document.getElementById('res-sd').textContent = '—';
   document.getElementById('res-dd').textContent = '$0.00';
   document.getElementById('res-peak').textContent = '$0.00';
   progressFill.style.width = '0%';
   progressWrap.classList.remove('visible');
+  progressText.textContent = '就緒';
+  handsDone.textContent = '0 / 0';
   btnStart.disabled = false; btnStop.disabled = true;
   if (chart) { chart.destroy(); chart = null; }
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  document.getElementById('res-theo').textContent = PAYTABLES[document.getElementById('batch-paytable').value].rtp * 100 + '%';
+  document.getElementById('res-theo').textContent = VP.pct(PAYTABLES[document.getElementById('batch-paytable').value].rtp, 4);
   document.getElementById('batch-paytable').addEventListener('change', (e) => {
-    document.getElementById('res-theo').textContent = PAYTABLES[e.target.value].rtp * 100 + '%';
+    document.getElementById('res-theo').textContent = VP.pct(PAYTABLES[e.target.value].rtp, 4);
   });
 });
-
-// 復用主版本的所有輔助函數
-function createDeck() {
-  const deck = [];
-  for (const suit of ['♠', '♥', '♦', '♣']) {
-    for (let i = 0; i < 13; i++) deck.push({ rank: ['2','3','4','5','6','7','8','9','10','J','Q','K','A'][i], suit, value: [2,3,4,5,6,7,8,9,10,11,12,13,14][i] });
-  }
-  for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
-  return deck;
-}
-
-function drawFromDeck(deck) { return deck.splice(Math.floor(Math.random() * deck.length), 1)[0]; }
-
-function evaluateHand(cards, paytable) {
-  const ranks = cards.map(c => c.value).sort((a,b) => a-b);
-  const suits = cards.map(c => c.suit);
-  const rankCounts = {}; ranks.forEach(r => rankCounts[r] = (rankCounts[r] || 0) + 1);
-  const counts = Object.values(rankCounts).sort((a,b) => b-a);
-  const uniqueRanks = Object.keys(rankCounts).length;
-  const isFlush = suits.every(s => s === suits[0]);
-  const isStraight = (uniqueRanks === 5) && (ranks[4] - ranks[0] === 4 || JSON.stringify(ranks) === JSON.stringify([2,3,4,5,14]));
-  const highCard = ranks[4];
-  const hasHighPair = Object.entries(rankCounts).some(([r, c]) => c >= 2 && [11,12,13,14].includes(r));
-  if (isFlush && isStraight && highCard === 14 && ranks[0] === 10) return paytable.royal;
-  if (isFlush && isStraight) return paytable.sf;
-  if (counts[0] === 4) return paytable.quads;
-  if (counts[0] === 3 && counts[1] === 2) return paytable.fh;
-  if (isFlush) return paytable.flush;
-  if (isStraight) return paytable.straight;
-  if (counts[0] === 3) return paytable.trips;
-  if (counts[0] === 2 && counts[1] === 2) return paytable.twopair;
-  if (hasHighPair) return paytable.jacks;
-  return 0;
-}
-
-function getOptimalHold(cards, paytable) {
-  let bestEV = -1; let bestHold = [false,false,false,false,false];
-  for (let mask = 0; mask < 32; mask++) {
-    const hold = [(mask & 1) !== 0, (mask & 2) !== 0, (mask & 4) !== 0, (mask & 8) !== 0, (mask & 16) !== 0];
-    const ev = calculateHoldEV(cards, hold, paytable);
-    if (ev > bestEV) { bestEV = ev; bestHold = hold; }
-  }
-  return bestHold;
-}
-
-function calculateHoldEV(cards, hold, paytable) {
-  const heldCards = cards.filter((_, i) => hold[i]);
-  const discardCount = 5 - heldCards.length;
-  if (discardCount === 0) return evaluateHand(cards, paytable);
-  let totalEV = 0; const trials = 2000;
-  for (let t = 0; t < trials; t++) {
-    const tempDeck = createTestDeck(cards, hold);
-    const drawn = []; for (let i = 0; i < discardCount; i++) drawn.push(drawFromDeck(tempDeck));
-    const finalHand = [...heldCards, ...drawn];
-    totalEV += evaluateHand(finalHand, paytable);
-  }
-  return totalEV / trials;
-}
-
-function createTestDeck(originalCards, hold) {
-  const used = new Set();
-  originalCards.forEach((c, i) => { if (hold[i]) used.add(`${c.rank}${c.suit}`); });
-  const testDeck = [];
-  for (const suit of ['♠', '♥', '♦', '♣']) {
-    for (let i = 0; i < 13; i++) {
-      const key = `${['2','3','4','5','6','7','8','9','10','J','Q','K','A'][i]}${suit}`;
-      if (!used.has(key)) testDeck.push({ rank: ['2','3','4','5','6','7','8','9','10','J','Q','K','A'][i], suit, value: [2,3,4,5,6,7,8,9,10,11,12,13,14][i] });
-    }
-  }
-  return testDeck;
-}
-
-function playOneHand(paytable) {
-  const deck = createDeck();
-  const hand = [deck.pop(), deck.pop(), deck.pop(), deck.pop(), deck.pop()];
-  const hold = getOptimalHold(hand, paytable);
-  for (let i = 0; i < 5; i++) if (!hold[i]) hand[i] = deck.pop();
-  return evaluateHand(hand, paytable);
-}
-
-function initChart() {
-  const ctx = document.getElementById('rtp-chart').getContext('2d');
-  chart = new Chart(ctx, {
-    type: 'line',
-    data: { labels: [], datasets: [
-      { label: '實際 RTP', data: [], borderColor: '#38bdf8', borderWidth: 2, fill: false, pointRadius: 0 },
-      { label: '理論 RTP', data: [], borderColor: '#10b981', borderWidth: 2, borderDash: [8, 4], fill: false, pointRadius: 0 }
-    ]},
-    options: { responsive: true, maintainAspectRatio: false,
-      scales: { y: { min: 90, max: 110, ticks: { callback: v => v + '%', color: '#94a3b8' }}, x: { ticks: { color: '#94a3b8' }} },
-      plugins: { legend: { labels: { color: '#94a3b8' }}, tooltip: { mode: 'index', intersect: false }}
-    }
-  });
-}
-
-function updateChart(hands, actualRTP, theoreticalRTP) {
-  if (!chart) initChart();
-  const maxPoints = 100;
-  if (chart.data.labels.length >= maxPoints) { chart.data.labels.shift(); chart.data.datasets[0].data.shift(); chart.data.datasets[1].data.shift(); }
-  chart.data.labels.push(hands.toLocaleString());
-  chart.data.datasets[0].data.push(actualRTP);
-  chart.data.datasets[1].data.push(theoreticalRTP);
-  chart.update('none');
-}
-
-async function startBatch() {
-  const totalHands = parseInt(document.getElementById('batch-hands').value) || 10000;
-  const betSize = parseFloat(document.getElementById('batch-bet').value) || 5;
-  const speed = document.getElementById('batch-speed').value;
-  const paytableKey = document.getElementById('batch-paytable').value;
-  const paytable = PAYTABLES[paytableKey];
-
-  batchRunning = true; batchStopped = false;
-  btnStart.disabled = true; btnStop.disabled = false;
-  progressWrap.classList.add('visible'); rtpHistory = [];
-
-  let completed = 0; let totalWagered = 0; let totalWon = 0; let wins = [];
-  const updateInterval = speed === 'fast' ? 1000 : (speed === 'visual' ? 50 : 5);
-  let handsSinceUpdate = 0;
-
-  for (let h = 0; h < totalHands && !batchStopped; h++) {
-    const win = playOneHand(paytable);
-    totalWagered += betSize; totalWon += win; completed++; wins.push(win);
-
-    if (++handsSinceUpdate >= updateInterval || h === totalHands - 1) {
-      const actualRTP = totalWagered > 0 ? (totalWon / totalWagered * 100) : 0;
-      const net = totalWon - totalWagered;
-      const variance = wins.length > 1 ? wins.reduce((a, b) => a + Math.pow(b - betSize * paytable.rtp, 2), 0) / wins.length : 0;
-      const sd = Math.sqrt(variance);
-      const maxDD = Math.min(...wins.map((w, i) => wins.slice(0, i+1).reduce((a, b) => a + b, 0) - (i+1) * betSize));
-      const peak = Math.max(...wins.map((w, i) => wins.slice(0, i+1).reduce((a, b) => a + b, 0) - (i+1) * betSize));
-
-      document.getElementById('res-hands').textContent = completed.toLocaleString();
-      document.getElementById('res-wagered').textContent = '$' + totalWagered.toLocaleString();
-      document.getElementById('res-won').textContent = '$' + totalWon.toLocaleString();
-      document.getElementById('res-net').textContent = (net >= 0 ? '+' : '') + '$' + net.toLocaleString();
-      document.getElementById('res-net').className = 'result-value ' + (net >= 0 ? 'ev-positive' : 'ev-negative');
-      document.getElementById('res-rtp').textContent = actualRTP.toFixed(4) + '%';
-      document.getElementById('res-rtp').className = 'result-value ' + (actualRTP >= paytable.rtp * 100 ? 'ev-positive' : 'ev-negative');
-      document.getElementById('res-theo').textContent = (paytable.rtp * 100).toFixed(2) + '%';
-      document.getElementById('res-var').textContent = variance.toFixed(2);
-      document.getElementById('res-sd').textContent = sd.toFixed(2);
-      document.getElementById('res-dd').textContent = '$' + maxDD.toLocaleString();
-      document.getElementById('res-peak').textContent = '$' + peak.toLocaleString();
-
-      progressFill.style.width = (completed / totalHands * 100) + '%';
-      progressText.textContent = `模擬中... ${((completed / totalHands) * 100).toFixed(1)}%`;
-      handsDone.textContent = `${completed.toLocaleString()} / ${totalHands.toLocaleString()}`;
-
-      if (chart) updateChart(completed, actualRTP, paytable.rtp * 100);
-      else if (completed === 1) initChart();
-
-      handsSinceUpdate = 0;
-      await new Promise(r => setTimeout(r, 0));
-    }
-  }
-
-  batchRunning = false;
-  btnStart.disabled = false; btnStop.disabled = true;
-  progressWrap.classList.remove('visible');
-  progressText.textContent = batchStopped ? '已停止' : '完成';
-}
-
-function stopBatch() { batchStopped = true; }
-function resetBatch() {
-  batchStopped = true; batchRunning = false; rtpHistory = [];
-  document.getElementById('res-hands').textContent = '0';
-  document.getElementById('res-wagered').textContent = '$0.00';
-  document.getElementById('res-won').textContent = '$0.00';
-  document.getElementById('res-net').textContent = '$0.00';
-  document.getElementById('res-rtp').textContent = '—';
-  document.getElementById('res-var').textContent = '—';
-  document.getElementById('res-sd').textContent = '—';
-  document.getElementById('res-dd').textContent = '$0.00';
-  document.getElementById('res-peak').textContent = '$0.00';
-  progressFill.style.width = '0%';
-  progressWrap.classList.remove('visible');
-  btnStart.disabled = false; btnStop.disabled = true;
-  if (chart) { chart.destroy(); chart = null; }
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-  document.getElementById('res-theo').textContent = PAYTABLES[document.getElementById('batch-paytable').value].rtp * 100 + '%';
-  document.getElementById('batch-paytable').addEventListener('change', (e) => {
-    document.getElementById('res-theo').textContent = PAYTABLES[e.target.value].rtp * 100 + '%';
-  });
-});
-
-const btnStart = document.getElementById('btn-start-batch');
-const btnStop = document.getElementById('btn-stop-batch');
-const progressWrap = document.getElementById('batch-progress');
-const progressFill = document.getElementById('batch-progress-fill');
-const progressText = document.getElementById('batch-progress-text');
-const handsDone = document.getElementById('batch-hands-done');
-
-let batchRunning = false; let batchStopped = false; let rtpHistory = []; let chart = null;
 </script>
 <script src="../assets/chart.umd.min.js"></script>
 </body>

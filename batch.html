@@ -4,14 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Batch Lab — Video Poker Lab</title>
-<meta name="description" content="Monte Carlo batch simulator for 9/6 Jacks or Better. Run 10,000–100,000 hands automatically and compare actual vs theoretical return.">
-<link rel="canonical" href="https://videopoker.iamthecasino.com/batch.html">
+<meta name="description" content="Exact-EV batch simulator for four verified paytables. Every hand is solved exactly, then compared against theoretical return.">
+
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://videopoker.iamthecasino.com/batch.html">
 <meta property="og:title" content="Batch Lab — Video Poker Lab">
-<meta property="og:description" content="Monte Carlo batch simulator for 9/6 Jacks or Better with real-time RTP convergence tracking.">
+<meta property="og:description" content="Exact-EV batch simulator for four verified paytables with real-time RTP convergence tracking.">
 <link rel="stylesheet" href="styles.css">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%230b1120%22/><text x=%2250%22 y=%2274%22 font-size=%2262%22 text-anchor=%22middle%22>🎰</text></svg>">
+<link rel="canonical" href="https://videopoker.iamthecasino.com/batch.html">
+<link rel="alternate" hreflang="en" href="https://videopoker.iamthecasino.com/batch.html">
+<link rel="alternate" hreflang="zh-Hant" href="https://videopoker.iamthecasino.com/tw/batch.html">
+<link rel="alternate" hreflang="x-default" href="https://videopoker.iamthecasino.com/batch.html">
 </head>
 <body>
 
@@ -25,10 +29,11 @@
       <a href="index.html" class="nav-tab" role="tab" aria-selected="false">Simulator</a>
       <a href="guide.html" class="nav-tab" role="tab" aria-selected="false">Strategy & Taboos</a>
       <a href="batch.html" class="nav-tab active" role="tab" aria-selected="true">Batch Lab</a>
+      <a href="daily.html" class="nav-tab" role="tab" aria-selected="false">Daily Gauntlet</a>
       <a href="about.html" class="nav-tab" role="tab" aria-selected="false">About</a>
     </nav>
     <div class="lang-switch" role="group" aria-label="Language">
-      <a href="index.html" class="lang-btn active" aria-pressed="true">EN</a>
+      <a href="batch.html" class="lang-btn active" aria-pressed="true">EN</a>
       <a href="tw/batch.html" class="lang-btn" aria-pressed="false">中</a>
     </div>
   </div>
@@ -38,7 +43,7 @@
 
   <header class="page-hero">
     <h1 class="page-title">Batch Lab</h1>
-    <p class="page-subtitle">Monte Carlo batch simulator for 9/6 Jacks or Better. Run 10,000–100,000 automated hands with optimal strategy and track RTP convergence in real time.</p>
+    <p class="page-subtitle">Exact-EV batch simulator for four verified paytables. Every hand gets the exact optimal hold — no Monte Carlo hold approximation — with live RTP convergence tracking.</p>
   </header>
 
   <section class="section" aria-labelledby="config-title">
@@ -50,8 +55,8 @@
     <div class="simulator-config" role="form" aria-label="Simulation settings">
       <div class="config-group">
         <label for="batch-hands">Total Hands to Simulate</label>
-        <input type="number" id="batch-hands" value="10000" min="1000" max="100000" step="1000" aria-describedby="hands-help">
-        <span id="hands-help" style="font-size: 0.75rem; color: var(--text-dim);">1,000–100,000 hands</span>
+        <input type="number" id="batch-hands" value="1000" min="100" max="100000" step="100" aria-describedby="hands-help">
+        <span id="hands-help" style="font-size: 0.75rem; color: var(--text-dim);">100–100,000 hands; every hand is solved exactly</span>
       </div>
       <div class="config-group">
         <label for="batch-bet">Bet per Hand ($)</label>
@@ -62,20 +67,18 @@
         <label for="batch-speed">Simulation Speed</label>
         <select id="batch-speed" aria-describedby="speed-help">
           <option value="fast" selected>Fast (no UI updates)</option>
-          <option value="visual">Visual (100 hands/sec)</option>
-          <option value="realtime">Real-time (10 hands/sec)</option>
+          <option value="visual">Visual (update every 50 hands)</option>
+          <option value="realtime">Slow (update every 10 hands)</option>
         </select>
-        <span id="speed-help" style="font-size: 0.75rem; color: var(--text-dim);">Fast completes 100k hands in ~2 seconds</span>
+        <span id="speed-help" style="font-size: 0.75rem; color: var(--text-dim);">Exact solving is slow: ~90 hands/sec measured, so 1,000 hands ≈ 11 s</span>
       </div>
       <div class="config-group">
         <label for="batch-paytable">Paytable</label>
         <select id="batch-paytable" aria-describedby="pt-help">
-          <option value="96JoB" selected>9/6 Jacks or Better (99.54%)</option>
-          <option value="85BP">8/5 Bonus Poker (99.17%)</option>
-          <option value="97DB">9/7 Double Bonus (99.11%)</option>
-          <option value="107DB">10/7 Double Bonus (100.17%)</option>
-          <option value="FPDW">Full-Pay Deuces Wild (100.76%)</option>
-          <option value="NSUD">Not So Ugly Deuces (99.73%)</option>
+          <option value="job-9-6" selected>9/6 Jacks or Better (99.5439%)</option>
+          <option value="bp-8-5">8/5 Bonus Poker (99.1660%)</option>
+          <option value="ddb-9-6">9/6 Double Double Bonus (98.9808%)</option>
+          <option value="job-6-5">6/5 Jacks or Better (94.9961%)</option>
         </select>
         <span id="pt-help" style="font-size: 0.75rem; color: var(--text-dim);">Theoretical RTP shown in parentheses</span>
       </div>
@@ -126,7 +129,7 @@
       </div>
       <div class="result-card">
         <div class="result-label">Theoretical RTP</div>
-        <div class="result-value" id="res-theo">99.54%</div>
+        <div class="result-value" id="res-theo">—</div>
       </div>
       <div class="result-card">
         <div class="result-label">Variance</div>
@@ -186,28 +189,21 @@
       <span class="divider">|</span>
       <a href="https://slots.iamthecasino.com/">Slots Lab</a>
     </nav>
-    <p class="footer-copyright">© 2026 Video Poker Lab · <span style="color: var(--text-muted);">Open source (CC0)</span></p>
+    <p class="footer-copyright">© 2026 Video Poker Lab</p>
     <p class="footer-disclaimer"><strong>Disclaimer:</strong> Educational simulator only — not gambling advice. Video Poker has a fixed house edge; no strategy overcomes negative EV without +EV paytables or promotions. Play responsibly.</p>
   </div>
 </footer>
 
+<script src="assets/vp-engine.js"></script>
 <script>
 // ========================================
 // BATCH SIMULATION ENGINE
 // ========================================
 
-const PAYTABLES = {
-  '96JoB': { name: '9/6 Jacks or Better', rtp: 0.9954, royal: 4000, sf: 250, quads: 125, fh: 45, flush: 30, straight: 20, trips: 15, twopair: 10, jacks: 5 },
-  '85BP': { name: '8/5 Bonus Poker', rtp: 0.9917, royal: 4000, sf: 250, quads: 125, fh: 40, flush: 25, straight: 20, trips: 15, twopair: 10, jacks: 5 },
-  '97DB': { name: '9/7 Double Bonus', rtp: 0.9911, royal: 4000, sf: 250, quads: 125, fh: 45, flush: 30, straight: 20, trips: 15, twopair: 10, jacks: 5 },
-  '107DB': { name: '10/7 Double Bonus', rtp: 1.0017, royal: 4000, sf: 250, quads: 125, fh: 45, flush: 30, straight: 20, trips: 15, twopair: 10, jacks: 5 },
-  'FPDW': { name: 'Full-Pay Deuces Wild', rtp: 1.0076, royal: 4000, sf: 250, quads: 125, fh: 45, flush: 30, straight: 20, trips: 15, twopair: 10, jacks: 5 },
-  'NSUD': { name: 'Not So Ugly Deuces', rtp: 0.9973, royal: 4000, sf: 250, quads: 125, fh: 45, flush: 30, straight: 20, trips: 15, twopair: 10, jacks: 5 }
-};
-
-const SUITS = ['♠', '♥', '♦', '♣'];
-const RANKS = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
-const RANK_VALUES = { '2':2,'3':3,'4':4,'5':5,'6':6,'7':7,'8':8,'9':9,'10':10,'J':11,'Q':12,'K':13,'A':14 };
+const PAYTABLES = VP.PRESETS;
+const SUITS = VP.SUITS;
+const RANKS = VP.RANKS;
+const RANK_VALUES = VP.RANK_VALUES;
 
 let batchRunning = false;
 let batchStopped = false;
@@ -235,83 +231,19 @@ function createDeck() {
   return deck;
 }
 
-function evaluateHand(cards, paytable) {
-  const ranks = cards.map(c => c.value).sort((a,b) => a-b);
-  const suits = cards.map(c => c.suit);
-  const rankCounts = {};
-  ranks.forEach(r => rankCounts[r] = (rankCounts[r] || 0) + 1);
-  const counts = Object.values(rankCounts).sort((a,b) => b-a);
-  const uniqueRanks = Object.keys(rankCounts).length;
-  const isFlush = suits.every(s => s === suits[0]);
-  const isStraight = (uniqueRanks === 5) && (ranks[4] - ranks[0] === 4 || JSON.stringify(ranks) === JSON.stringify([2,3,4,5,14]));
-  const highCard = ranks[4];
-  const hasHighPair = Object.entries(rankCounts).some(([r, c]) => c >= 2 && RANK_VALUES[r] >= 11);
-  
-  if (isFlush && isStraight && highCard === 14 && ranks[0] === 10) return paytable.royal;
-  if (isFlush && isStraight) return paytable.sf;
-  if (counts[0] === 4) return paytable.quads;
-  if (counts[0] === 3 && counts[1] === 2) return paytable.fh;
-  if (isFlush) return paytable.flush;
-  if (isStraight) return paytable.straight;
-  if (counts[0] === 3) return paytable.trips;
-  if (counts[0] === 2 && counts[1] === 2) return paytable.twopair;
-  if (hasHighPair) return paytable.jacks;
-  return 0;
-}
-
-function getOptimalHold(cards, paytable) {
-  let bestEV = -1;
-  let bestHold = [false,false,false,false,false];
-  for (let mask = 0; mask < 32; mask++) {
-    const hold = [(mask & 1) !== 0, (mask & 2) !== 0, (mask & 4) !== 0, (mask & 8) !== 0, (mask & 16) !== 0];
-    const ev = calculateHoldEV(cards, hold, paytable);
-    if (ev > bestEV) { bestEV = ev; bestHold = hold; }
-  }
-  return bestHold;
-}
-
-function calculateHoldEV(cards, hold, paytable) {
-  const heldCards = cards.filter((_, i) => hold[i]);
-  const discardCount = 5 - heldCards.length;
-  if (discardCount === 0) return evaluateHand(cards, paytable);
-  
-  let totalEV = 0;
-  const trials = 2000;
-  for (let t = 0; t < trials; t++) {
-    const tempDeck = createTestDeck(cards, hold);
-    const drawn = [];
-    for (let i = 0; i < discardCount; i++) drawn.push(drawFromDeck(tempDeck));
-    const finalHand = [...heldCards, ...drawn];
-    totalEV += evaluateHand(finalHand, paytable);
-  }
-  return totalEV / trials;
-}
-
-function createTestDeck(originalCards, hold) {
-  const used = new Set();
-  originalCards.forEach((c, i) => { if (hold[i]) used.add(`${c.rank}${c.suit}`); });
-  const testDeck = [];
-  for (const suit of SUITS) {
-    for (let i = 0; i < 13; i++) {
-      const key = `${RANKS[i]}${suit}`;
-      if (!used.has(key)) testDeck.push({ rank: RANKS[i], suit, value: RANK_VALUES[RANKS[i]] });
-    }
-  }
-  return testDeck;
-}
-
-function drawFromDeck(deck) {
-  return deck.splice(Math.floor(Math.random() * deck.length), 1)[0];
-}
-
-function playOneHand(paytable) {
+// Exact 5-coin payout in credits. The engine enumerates every draw exactly;
+// no Monte Carlo hold approximation is used here.
+function playOneHand(presetId) {
   const deck = createDeck();
-  const hand = [deck.pop(), deck.pop(), deck.pop(), deck.pop(), deck.pop()];
-  const hold = getOptimalHold(hand, paytable);
-  for (let i = 0; i < 5; i++) {
-    if (!hold[i]) hand[i] = deck.pop();
-  }
-  return evaluateHand(hand, paytable);
+  const hand = deck.slice(0, 5);
+  const sol = VP.solveExact(hand, presetId);
+  const held = sol.hold;
+  const drawCount = 5 - held.filter(Boolean).length;
+  const draw = deck.slice(5, 5 + drawCount);
+  const final = [];
+  for (let i = 0; i < 5; i++) if (held[i]) final.push(hand[i]);
+  for (let i = 0; i < draw.length; i++) final.push(draw[i]);
+  return VP.evaluate(final, presetId).pay5;
 }
 
 function initChart() {
@@ -348,8 +280,9 @@ async function startBatch() {
   const totalHands = parseInt(document.getElementById('batch-hands').value) || 10000;
   const betSize = parseFloat(document.getElementById('batch-bet').value) || 5;
   const speed = document.getElementById('batch-speed').value;
-  const paytableKey = document.getElementById('batch-paytable').value;
-  const paytable = PAYTABLES[paytableKey];
+  const presetId = document.getElementById('batch-paytable').value;
+  const preset = PAYTABLES[presetId];
+  const creditValue = betSize / 5;
 
   batchRunning = true;
   batchStopped = false;
@@ -363,11 +296,11 @@ async function startBatch() {
   let totalWon = 0;
   let wins = [];
 
-  const updateInterval = speed === 'fast' ? 1000 : (speed === 'visual' ? 50 : 5);
+  const updateInterval = speed === 'fast' ? 250 : (speed === 'visual' ? 50 : 10);
   let handsSinceUpdate = 0;
 
   for (let h = 0; h < totalHands && !batchStopped; h++) {
-    const win = playOneHand(paytable);
+    const win = playOneHand(presetId) * creditValue;
     totalWagered += betSize;
     totalWon += win;
     completed++;
@@ -376,10 +309,15 @@ async function startBatch() {
     if (++handsSinceUpdate >= updateInterval || h === totalHands - 1) {
       const actualRTP = totalWagered > 0 ? (totalWon / totalWagered * 100) : 0;
       const net = totalWon - totalWagered;
-      const variance = wins.length > 1 ? wins.reduce((a, b) => a + Math.pow(b - betSize * paytable.rtp, 2), 0) / wins.length : 0;
+      const variance = wins.length > 1 ? wins.reduce((a, b) => a + Math.pow(b - betSize * preset.rtp, 2), 0) / wins.length : 0;
       const sd = Math.sqrt(variance);
-      const maxDD = Math.min(...wins.map((w, i) => wins.slice(0, i+1).reduce((a, b) => a + b, 0) - (i+1) * betSize));
-      const peak = Math.max(...wins.map((w, i) => wins.slice(0, i+1).reduce((a, b) => a + b, 0) - (i+1) * betSize));
+      // Running equity, peak and drawdown in one linear pass (was O(n^2)).
+      let equity = 0, peak = 0, maxDD = 0;
+      for (let i = 0; i < wins.length; i++) {
+        equity += wins[i] - betSize;
+        if (equity > peak) peak = equity;
+        if (equity - peak < maxDD) maxDD = equity - peak;
+      }
 
       document.getElementById('res-hands').textContent = completed.toLocaleString();
       document.getElementById('res-wagered').textContent = '$' + totalWagered.toLocaleString();
@@ -387,8 +325,8 @@ async function startBatch() {
       document.getElementById('res-net').textContent = (net >= 0 ? '+' : '') + '$' + net.toLocaleString();
       document.getElementById('res-net').className = 'result-value ' + (net >= 0 ? 'ev-positive' : 'ev-negative');
       document.getElementById('res-rtp').textContent = actualRTP.toFixed(4) + '%';
-      document.getElementById('res-rtp').className = 'result-value ' + (actualRTP >= paytable.rtp * 100 ? 'ev-positive' : 'ev-negative');
-      document.getElementById('res-theo').textContent = (paytable.rtp * 100).toFixed(2) + '%';
+      document.getElementById('res-rtp').className = 'result-value ' + (actualRTP >= preset.rtp * 100 ? 'ev-positive' : 'ev-negative');
+      document.getElementById('res-theo').textContent = VP.pct(preset.rtp, 4);
       document.getElementById('res-var').textContent = variance.toFixed(2);
       document.getElementById('res-sd').textContent = sd.toFixed(2);
       document.getElementById('res-dd').textContent = '$' + maxDD.toLocaleString();
@@ -398,8 +336,7 @@ async function startBatch() {
       progressText.textContent = `Simulating... ${((completed / totalHands) * 100).toFixed(1)}%`;
       handsDone.textContent = `${completed.toLocaleString()} / ${totalHands.toLocaleString()}`;
 
-      if (!chart) initChart();
-      updateChart(completed, actualRTP, paytable.rtp * 100);
+      updateChart(completed, actualRTP, preset.rtp * 100);
 
       handsSinceUpdate = 0;
       await new Promise(r => setTimeout(r, 0)); // Yield to UI
@@ -435,9 +372,9 @@ function resetBatch() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  document.getElementById('res-theo').textContent = PAYTABLES[document.getElementById('batch-paytable').value].rtp * 100 + '%';
+  document.getElementById('res-theo').textContent = VP.pct(PAYTABLES[document.getElementById('batch-paytable').value].rtp, 4);
   document.getElementById('batch-paytable').addEventListener('change', (e) => {
-    document.getElementById('res-theo').textContent = PAYTABLES[e.target.value].rtp * 100 + '%';
+    document.getElementById('res-theo').textContent = VP.pct(PAYTABLES[e.target.value].rtp, 4);
   });
 });
 </script>

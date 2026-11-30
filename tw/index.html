@@ -3,24 +3,36 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Video Poker Lab — 影音撲克實驗室</title>
-<meta name="description" content="可玩的 9/6 Jacks or Better 影音撲克，含最優策略提示、蒙地卡羅批次模擬器、完整 19 行禁忌矩陣。誠實數學，無大師廢話。">
-<link rel="canonical" href="https://videopoker.iamthecasino.com/tw/">
+<title>影音撲克實驗室 — 四種精確賠付表 + UTC 每日挑戰</title>
+<meta name="description" content="可玩的 9/6 Jacks or Better、8/5 Bonus Poker、9/6 Double Double Bonus、6/5 Jacks or Better，提供精確保留 EV、已驗證 RTP，以及 UTC 每日挑戰。誠實數學，無大師廢話。">
+
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://videopoker.iamthecasino.com/tw/">
+<meta property="og:title" content="影音撲克實驗室 — 四種精確賠付表 + UTC 每日挑戰">
+<meta property="og:description" content="互動影音撲克模擬器，四種已驗證賠付表的精確保留 EV，加上確定性的 UTC 每日挑戰。">
+<meta property="og:image" content="https://videopoker.iamthecasino.com/assets/logo.webp">
+<link rel="preload" href="../styles.css" as="style">
 <link rel="stylesheet" href="../styles.css">
 <link rel="stylesheet" href="../assets/vp-ui-polish.css">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%230b1120%22/><text x=%2250%22 y=%2274%22 font-size=%2262%22 text-anchor=%22middle%22>🎰</text></svg>">
+<link rel="canonical" href="https://videopoker.iamthecasino.com/tw/">
+<link rel="alternate" hreflang="en" href="https://videopoker.iamthecasino.com/">
+<link rel="alternate" hreflang="zh-Hant" href="https://videopoker.iamthecasino.com/tw/">
+<link rel="alternate" hreflang="x-default" href="https://videopoker.iamthecasino.com/">
 </head>
 <body>
 
 <header class="site-header" role="banner">
   <div class="header-inner">
-    <a href="index.html" class="brand" aria-label="Video Poker Lab 首頁">
+    <a href="index.html" class="brand" aria-label="影音撲克實驗室 首頁">
       <span class="brand-icon">🎴</span>
       <span class="brand-text">影音撲克實驗室</span>
     </a>
     <nav class="nav-tabs" role="tablist" aria-label="主要分頁">
-      <a href="index.html" class="nav-tab active" role="tab" aria-selected="true">模擬器</a>
+      <a href="" class="nav-tab active" role="tab" aria-selected="true">模擬器</a>
       <a href="guide.html" class="nav-tab" role="tab" aria-selected="false">策略與禁忌</a>
       <a href="batch.html" class="nav-tab" role="tab" aria-selected="false">批次實驗室</a>
+      <a href="daily.html" class="nav-tab" role="tab" aria-selected="false">每日挑戰</a>
       <a href="about.html" class="nav-tab" role="tab" aria-selected="false">關於</a>
     </nav>
     <div class="lang-switch" role="group" aria-label="語言">
@@ -34,12 +46,12 @@
 
   <header class="page-hero">
     <h1 class="page-title">影音撲克實驗室</h1>
-    <p class="page-subtitle">可玩的 9/6 Jacks or Better，含最優保留提示、資金追蹤、完整 19 行 Jacks or Better 禁忌矩陣。零廢話，誠實數學。</p>
+    <p class="page-subtitle">四種已驗證賠付表：9/6 Jacks or Better、8/5 Bonus Poker、9/6 Double Double Bonus、6/5 Jacks or Better。精確保留 EV、依賠付表重算的 RTP，以及 UTC 每日挑戰。零廢話，誠實數學。</p>
   </header>
 
   <section class="section" aria-labelledby="stats-title">
-    <h2 id="stats-title" class="section-title" style="margin-bottom: 1rem; text-align: center;">您的對局</h2>
-    <div class="stats-bar" role="region" aria-label="對局統計">
+    <h2 id="stats-title" class="section-title">本節統計</h2>
+    <div class="stats-bar" role="region" aria-label="本節統計">
       <div class="stat-item">
         <span class="stat-label">資金</span>
         <span class="stat-value gold" id="stat-bankroll">$1,000.00</span>
@@ -57,8 +69,12 @@
         <span class="stat-value" id="stat-net">$0.00</span>
       </div>
       <div class="stat-item">
-        <span class="stat-label">RTP</span>
+        <span class="stat-label">本節 RTP</span>
         <span class="stat-value" id="stat-rtp">—</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">理論 RTP</span>
+        <span class="stat-value ev-positive" id="stat-theo">—</span>
       </div>
     </div>
   </section>
@@ -66,15 +82,19 @@
   <section class="section" aria-labelledby="sim-title">
     <div class="section-header">
       <span class="section-icon">🎮</span>
-      <h2 id="sim-title" class="section-title">9/6 Jacks or Better 模擬器</h2>
-      <span class="section-badge">99.54% RTP</span>
+      <h2 id="sim-title" class="section-title">影音撲克模擬器</h2>
+      <span class="section-badge" id="sim-badge">9/6 JoB · 99.5439%</span>
+    </div>
+
+    <div class="preset-bar">
+      <label for="preset-select">賠付表</label>
+      <select id="preset-select"></select>
+      <span class="preset-note" id="preset-note">切換賠付表後，所有保留 EV 都會以精確引擎重算。</span>
     </div>
 
     <div class="simulator-wrap">
       <div class="simulator-header">
-        <h3 class="simulator-title">
-          <span>🎴</span> 發牌
-        </h3>
+        <h3 class="simulator-title"><span>🎴</span> 發牌</h3>
         <div class="simulator-controls">
           <button class="btn btn-secondary" id="btn-deal" onclick="dealHand()">發牌</button>
           <button class="btn btn-primary" id="btn-draw" onclick="drawCards()" disabled>換牌</button>
@@ -83,8 +103,8 @@
       </div>
 
       <div class="simulator-body">
-        <div class="vp-paytable-wrap">
-          <table class="paytable vp-paytable-matrix" id="paytable" data-vp-paytable role="table" aria-label="9/6 Jacks or Better 賠率表 (5 幣注碼)">
+        <div style="overflow-x: auto; margin-bottom: 1.5rem;">
+          <table class="paytable" role="table" id="paytable" aria-label="賠付表 (5 幣注碼)">
             <thead>
               <tr>
                 <th scope="col">牌型</th>
@@ -93,20 +113,22 @@
                 <th scope="col">回報率</th>
               </tr>
             </thead>
-            <tbody>
-              <tr data-vp-row-key="royal"><td class="hand-name">皇家同花順</td><td class="payout">4,000</td><td>0.000025</td><td class="payout">1.98%</td></tr>
-              <tr data-vp-row-key="sf"><td class="hand-name">同花順</td><td class="payout">250</td><td>0.000109</td><td class="payout">0.55%</td></tr>
-              <tr data-vp-row-key="quads"><td class="hand-name">鐵支</td><td class="payout">125</td><td>0.002363</td><td class="payout">5.91%</td></tr>
-              <tr data-vp-row-key="fh"><td class="hand-name">葫蘆</td><td class="payout">45</td><td>0.011512</td><td class="payout">10.36%</td></tr>
-              <tr data-vp-row-key="flush"><td class="hand-name">同花</td><td class="payout">30</td><td>0.011015</td><td class="payout">6.61%</td></tr>
-              <tr data-vp-row-key="straight"><td class="hand-name">順子</td><td class="payout">20</td><td>0.011229</td><td class="payout">4.49%</td></tr>
-              <tr data-vp-row-key="trips"><td class="hand-name">三條</td><td class="payout">15</td><td>0.074449</td><td class="payout">22.33%</td></tr>
-              <tr data-vp-row-key="twopair"><td class="hand-name">兩對</td><td class="payout">10</td><td>0.129279</td><td class="payout">25.86%</td></tr>
-              <tr data-vp-row-key="highpair"><td class="hand-name">J 或更好</td><td class="payout">5</td><td>0.214585</td><td class="payout">21.46%</td></tr>
-              <tr data-vp-total="1" class="vp-paytable-total">
-                <td class="hand-name">總計</td><td class="payout">—</td><td>0.454675</td><td class="payout ev-positive">99.54%</td></tr>
+            <tbody id="paytable-body">
+              <!-- 由 assets/vp-ui.js 產生 -->
             </tbody>
           </table>
+        </div>
+
+        <div id="ledger" style="background:#0b1120;border:1px solid var(--border);border-radius:var(--radius);padding:.75rem 1rem;margin-bottom:1rem;font-size:.85rem;color:var(--text-muted);">
+          <div style="font-weight:700;color:var(--text);margin-bottom:.35rem;">精確度帳本</div>
+          <div style="display:flex;flex-wrap:wrap;gap:.75rem 1.5rem;">
+            <span>牌局：<strong id="led-game">—</strong></span>
+            <span>決策：<strong id="led-decisions">0</strong></span>
+            <span>最佳率：<strong id="led-accuracy">—</strong></span>
+            <span>EV 損失：<strong id="led-ev">—</strong></span>
+            <span>最佳 EV：<strong id="led-best-ev">—</strong></span>
+            <span id="led-badge" style="display:none;padding:.15rem .5rem;border-radius:999px;font-weight:700;"></span>
+          </div>
         </div>
 
         <div class="table-frame" role="region" aria-label="影音撲克桌面">
@@ -119,7 +141,7 @@
               <button class="btn btn-primary" id="btn-optimal" onclick="applyOptimalHold()">最優保留</button>
             </div>
 
-            <div id="result-message" role="status" aria-live="polite" aria-atomic="true" style="text-align: center; margin-top: 1.5rem; min-height: 2.5rem; font-size: 1.1rem; font-weight: 600;"></div>
+            <div id="result-message" style="text-align: center; margin-top: 1.5rem; min-height: 2.5rem; font-size: 1.1rem; font-weight: 600;"></div>
           </div>
         </div>
       </div>
@@ -128,10 +150,10 @@
     <div style="margin-top: 1.5rem; padding: 1rem; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);">
       <strong style="color: var(--accent-gold);">遊戲說明：</strong>
       <ol style="margin: 0.75rem 0 0 1.5rem; color: var(--text-muted); font-size: 0.9rem; line-height: 1.8;">
-        <li>點擊 <strong>發牌</strong> 獲得 5 張牌（扣除注碼）。</li>
-        <li>點擊卡片 <strong>保留/棄牌</strong>（金框 = 保留）。<span class="tooltip" data-tip="最優保留使用 19 行 Jacks or Better 策略矩陣。">💡 <strong>最優保留</strong> 套用完美策略。</span></li>
+        <li>先在賠付表選單挑一張表，再點擊 <strong>發牌</strong> 獲得 5 張牌（扣除注碼）。</li>
+        <li>點擊卡片 <strong>保留/棄牌</strong>（金框 = 保留）。<span class="tooltip" data-tip="最優保留由精確求解器逐手算出，不依賴查表或蒙地卡羅。">💡 <strong>最優保留</strong> 套用精確最佳解。</span></li>
         <li>點擊 <strong>換牌</strong> 替換棄牌。</li>
-        <li>賠付依循 <strong>9/6 Jacks or Better</strong> 賠率表 (99.54% RTP)。</li>
+        <li>賠付依所選賠付表；表格與徽章顯示該表的精確理論 RTP。</li>
       </ol>
     </div>
   </section>
@@ -193,227 +215,13 @@
       <span class="divider">|</span>
       <a href="https://slots.iamthecasino.com/">角子機實驗室</a>
     </nav>
-    <p class="footer-copyright">© 2026 影音撲克實驗室 · <span style="color: var(--text-muted);">開源 (CC0)</span></p>
+    <p class="footer-copyright">© 2026 影音撲克實驗室</p>
     <p class="footer-disclaimer"><strong>免責聲明：</strong> 僅供教學模擬 — 非賭博建議。影音撲克有固定莊家優勢；無策略能在無正期望值賠率表或優惠下克服負期望值。請負責任遊玩。</p>
   </div>
 </footer>
 
+<script src="../assets/vp-engine.js"></script>
 <script src="../assets/vp-ui-polish.js"></script>
-<script>
-// 直接複用主版本的邏輯，僅調整 UI 文字
-const SUITS = ['♠', '♥', '♦', '♣'];
-const SUIT_COLORS = { '♠': 'black', '♥': 'red', '♦': 'red', '♣': 'black' };
-const RANKS = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
-const RANK_VALUES = { '2':2,'3':3,'4':4,'5':5,'6':6,'7':7,'8':8,'9':9,'10':10,'J':11,'Q':12,'K':13,'A':14 };
-
-let deck = [];
-let hand = [];
-let held = [false, false, false, false, false];
-let bankroll = 1000;
-let betSize = 5;
-let handsPlayed = 0;
-let netPL = 0;
-let autoPlay = false;
-let dealt = false;
-
-const cardRow = document.getElementById('card-row');
-const resultMessage = document.getElementById('result-message');
-const btnDeal = document.getElementById('btn-deal');
-const btnDraw = document.getElementById('btn-draw');
-const btnAuto = document.getElementById('btn-auto');
-const btnHoldAll = document.getElementById('btn-hold-all');
-const btnHoldNone = document.getElementById('btn-hold-none');
-const btnOptimal = document.getElementById('btn-optimal');
-
-const statBankroll = document.getElementById('stat-bankroll');
-const statBet = document.getElementById('stat-bet');
-const statHands = document.getElementById('stat-hands');
-const statNet = document.getElementById('stat-net');
-const statRTP = document.getElementById('stat-rtp');
-
-function createDeck() {
-  deck = [];
-  for (const suit of ['♠', '♥', '♦', '♣']) {
-    for (let i = 0; i < 13; i++) {
-      deck.push({ rank: ['2','3','4','5','6','7','8','9','10','J','Q','K','A'][i], suit, value: [2,3,4,5,6,7,8,9,10,11,12,13,14][i] });
-    }
-  }
-  for (let i = deck.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [deck[i], deck[j]] = [deck[j], deck[i]];
-  }
-}
-
-function drawCard() {
-  if (deck.length < 10) createDeck();
-  return deck.pop();
-}
-
-function evaluateHand(cards) {
-  const ranks = cards.map(c => c.value).sort((a,b) => a-b);
-  const suits = cards.map(c => c.suit);
-  const rankCounts = {};
-  ranks.forEach(r => rankCounts[r] = (rankCounts[r] || 0) + 1);
-  const counts = Object.values(rankCounts).sort((a,b) => b-a);
-  const uniqueRanks = Object.keys(rankCounts).length;
-  const isFlush = suits.every(s => s === suits[0]);
-  const isStraight = (uniqueRanks === 5) && (ranks[4] - ranks[0] === 4 || JSON.stringify(ranks) === JSON.stringify([2,3,4,5,14]));
-  const highCard = ranks[4];
-  const hasHighPair = Object.entries(rankCounts).some(([r, c]) => c >= 2 && Number(r) >= 11);
-  if (isFlush && isStraight && highCard === 14 && ranks[0] === 10) return { name: '皇家同花順', payout: 4000, rank: 9 };
-  if (isFlush && isStraight) return { name: '同花順', payout: 250, rank: 8 };
-  if (counts[0] === 4) return { name: '鐵支', payout: 125, rank: 7 };
-  if (counts[0] === 3 && counts[1] === 2) return { name: '葫蘆', payout: 45, rank: 6 };
-  if (isFlush) return { name: '同花', payout: 30, rank: 5 };
-  if (isStraight) return { name: '順子', payout: 20, rank: 4 };
-  if (counts[0] === 3) return { name: '三條', payout: 15, rank: 3 };
-  if (counts[0] === 2 && counts[1] === 2) return { name: '兩對', payout: 10, rank: 2 };
-  if (hasHighPair) return { name: 'J 或更好', payout: 5, rank: 1 };
-  return { name: '無', payout: 0, rank: 0 };
-}
-
-function buildBaseDeck() {
-  const base = [];
-  for (const suit of ['♠', '♥', '♦', '♣']) {
-    for (let i = 0; i < 13; i++) {
-      base.push({ rank: ['2','3','4','5','6','7','8','9','10','J','Q','K','A'][i], suit, value: [2,3,4,5,6,7,8,9,10,11,12,13,14][i] });
-    }
-  }
-  return base;
-}
-
-function getOptimalHold(cards) {
-  let bestEV = -1;
-  let bestHold = [false,false,false,false,false];
-  // Build the 47-card remainder once per hand, then copy it per rollout.
-  // This preserves the exact Monte Carlo distribution while avoiding
-  // rebuilding 52 card objects 160,000 times.
-  const baseDeck = buildBaseDeck();
-  const testDeck = createTestDeck(cards, baseDeck);
-  for (let mask = 0; mask < 32; mask++) {
-    const hold = [(mask & 1) !== 0, (mask & 2) !== 0, (mask & 4) !== 0, (mask & 8) !== 0, (mask & 16) !== 0];
-    const ev = calculateHoldEV(cards, hold, testDeck);
-    if (ev > bestEV) { bestEV = ev; bestHold = hold; }
-  }
-  return bestHold;
-}
-
-function calculateHoldEV(cards, hold, testDeck) {
-  const heldCards = cards.filter((_, i) => hold[i]);
-  const discardCount = 5 - heldCards.length;
-  if (discardCount === 0) return evaluateHand(cards).payout;
-  let totalEV = 0;
-  const trials = 5000;
-  for (let t = 0; t < trials; t++) {
-    const tempDeck = testDeck.slice();
-    const drawn = [];
-    for (let i = 0; i < discardCount; i++) drawn.push(drawFromDeck(tempDeck));
-    const finalHand = [...heldCards, ...drawn];
-    totalEV += evaluateHand(finalHand).payout;
-  }
-  return totalEV / trials;
-}
-
-function createTestDeck(originalCards, baseDeck) {
-  const used = new Set();
-  // Exclude all five cards already dealt — not just the held ones —
-  // so a discarded card cannot be redrawn in the Monte Carlo rollout.
-  originalCards.forEach(c => used.add(`${c.rank}${c.suit}`));
-  return baseDeck.filter(c => !used.has(`${c.rank}${c.suit}`));
-}
-
-function drawFromDeck(deck) { return deck.splice(Math.floor(Math.random() * deck.length), 1)[0]; }
-
-function renderCards() {
-  VPUIPolish.renderCards({
-    container: cardRow,
-    hand: hand,
-    held: held,
-    lang: 'zh',
-    enabled: dealt,
-    onToggle: toggleHold
-  });
-  const anyHeld = held.some(h => h);
-  const allHeld = held.every(h => h);
-  btnDraw.disabled = !dealt || !anyHeld;
-  btnHoldAll.disabled = !dealt || allHeld;
-  btnHoldNone.disabled = !dealt || !anyHeld;
-  btnOptimal.disabled = !dealt;
-}
-
-function toggleHold(i) { if (!dealt) return; held[i] = !held[i]; renderCards(); }
-function toggleAllHolds(hold) { if (!dealt) return; held = [hold, hold, hold, hold, hold]; renderCards(); }
-function applyOptimalHold() { if (!dealt) return; held = getOptimalHold(hand); renderCards(); }
-
-function updateStats() {
-  document.getElementById('stat-bankroll').textContent = '$' + bankroll.toFixed(2);
-  document.getElementById('stat-bet').textContent = '$' + betSize.toFixed(2);
-  document.getElementById('stat-hands').textContent = handsPlayed;
-  document.getElementById('stat-net').textContent = (netPL >= 0 ? '+' : '') + '$' + netPL.toFixed(2);
-  document.getElementById('stat-net').className = 'stat-value ' + (netPL > 0 ? 'positive' : netPL < 0 ? 'negative' : '');
-  if (handsPlayed > 0) {
-    const rtp = ((bankroll - 1000 + handsPlayed * betSize) / (handsPlayed * betSize) * 100).toFixed(2);
-    document.getElementById('stat-rtp').textContent = rtp + '%';
-    document.getElementById('stat-rtp').className = 'stat-value ' + (rtp >= 99.54 ? 'ev-positive' : 'ev-negative');
-  }
-}
-
-function showResult(message, isWin) {
-  VPUIPolish.setResult(message, isWin);
-}
-
-function dealHand() {
-  if (bankroll < betSize) { showResult('資金不足！', false); return; }
-  bankroll -= betSize;
-  handsPlayed++;
-  createDeck();
-  hand = []; held = [false, false, false, false, false]; dealt = true;
-  VPUIPolish.clearRowHighlight();
-  for (let i = 0; i < 5; i++) hand.push(drawCard());
-  renderCards(); updateStats();
-  showResult('選擇要保留的牌，然後點擊換牌', false);
-  document.getElementById('btn-deal').disabled = true;
-}
-
-function drawCards() {
-  for (let i = 0; i < 5; i++) if (!held[i]) hand[i] = drawCard();
-  held = [false, false, false, false, false]; dealt = false;
-  renderCards(); updateStats();
-  const result = evaluateHand(hand);
-  VPUIPolish.highlightRow(result);
-  const win = result.payout;
-  bankroll += win; netPL += win - betSize;
-  updateStats();
-  if (win > 0) showResult(`${result.name}！贏得 $${win.toLocaleString()}`, true);
-  else showResult('未中獎。點擊發牌進行下一局。', false);
-  document.getElementById('btn-deal').disabled = false;
-  if (autoPlay) setTimeout(() => { if (autoPlay && bankroll >= betSize && document.getElementById('btn-deal').disabled === false) dealHand(); }, 800);
-}
-
-function toggleAutoPlay() {
-  autoPlay = !autoPlay;
-  document.getElementById('btn-auto').textContent = autoPlay ? '自動: 開' : '自動: 關';
-  document.getElementById('btn-auto').classList.toggle('btn-primary', autoPlay);
-  document.getElementById('btn-auto').classList.toggle('btn-secondary', !autoPlay);
-  if (autoPlay && bankroll >= betSize && document.getElementById('btn-deal').disabled === false) dealHand();
-}
-
-document.addEventListener('keydown', (e) => {
-  if (e.key >= '1' && e.key <= '5') { const i = parseInt(e.key) - 1; if (dealt) toggleHold(i); }
-  if (e.key === ' ' && !document.getElementById('btn-draw').disabled) { const t = e.target; if (t && t.closest && t.closest('.playing-card')) return; e.preventDefault(); drawCards(); }
-  if (e.key === 'd' || e.key === 'D') { if (!document.getElementById('btn-deal').disabled) dealHand(); }
-});
-
-document.addEventListener('DOMContentLoaded', () => {
-  VPUIPolish.init({
-    table: document.getElementById('paytable'),
-    cardRow: cardRow,
-    resultMessage: resultMessage,
-    lang: 'zh'
-  });
-  VPUIPolish.refreshPaytable();
-  createDeck(); updateStats(); setTimeout(dealHand, 300);
-});
-</script>
+<script src="../assets/vp-ui.js"></script>
 </body>
 </html>

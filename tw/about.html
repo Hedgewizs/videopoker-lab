@@ -5,8 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>關於 — 影音撲克實驗室</title>
 <meta name="description" content="關於影音撲克實驗室：方法論、來源與 I Am The Casino 網站群。">
-<link rel="canonical" href="https://videopoker.iamthecasino.com/tw/about.html">
+
 <link rel="stylesheet" href="../styles.css">
+<link rel="canonical" href="https://videopoker.iamthecasino.com/tw/about.html">
+<link rel="alternate" hreflang="en" href="https://videopoker.iamthecasino.com/about.html">
+<link rel="alternate" hreflang="zh-Hant" href="https://videopoker.iamthecasino.com/tw/about.html">
+<link rel="alternate" hreflang="x-default" href="https://videopoker.iamthecasino.com/about.html">
 </head>
 <body>
 
@@ -20,6 +24,7 @@
       <a href="index.html" class="nav-tab" role="tab" aria-selected="false">模擬器</a>
       <a href="guide.html" class="nav-tab" role="tab" aria-selected="false">策略與禁忌</a>
       <a href="batch.html" class="nav-tab" role="tab" aria-selected="false">批次實驗室</a>
+      <a href="daily.html" class="nav-tab" role="tab" aria-selected="false">每日挑戰</a>
       <a href="about.html" class="nav-tab active" role="tab" aria-selected="true">關於</a>
     </nav>
     <div class="lang-switch" role="group" aria-label="語言">
@@ -60,8 +65,8 @@
         <p style="color: var(--text-muted);">在可行處 (手牌判定、賠率表回報)，我們精確枚舉所有 2,598,960 種 5 張手牌與所有 32 種保留/棄牌組合。</p>
       </div>
       <div class="card">
-        <div class="card-title gold">蒙地卡羅近似</div>
-        <p style="color: var(--text-muted);">對於換牌 EV 計算 (32 種保留組合 × 1,533,939 種可能換牌)，我們用每保留 5,000 次試驗的蒙地卡羅 — 足夠即時 UI，精準度在 ±0.02% EV 內。</p>
+        <div class="card-title gold">精確保留列舉</div>
+        <p style="color: var(--text-muted);">換牌 EV 我們逐項精確列舉所有棄牌結果 — 以點數多重集加上同花組合數，涵蓋全部 32 種保留組合 — 因此回傳的 EV 沒有模擬誤差。暖機後一次決策約 7–10 毫秒，足以維持 UI 流暢而不需近似。</p>
       </div>
       <div class="card">
         <div class="card-title gold">批次模擬器</div>

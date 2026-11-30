@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UTC Daily Gauntlet — Five Exact-EV Video Poker Deals | Video Poker Lab</title>
+<meta name="description" content="Play the UTC Daily Gauntlet: five deterministic video poker deals, exact hold EVs, optimal-tie scoring, and a shareable 🟩/🟨/🟥 accuracy summary. Same five deals worldwide, resetting at 00:00 UTC.">
+
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://videopoker.iamthecasino.com/daily.html">
+<meta property="og:title" content="UTC Daily Gauntlet — Five Exact-EV Video Poker Deals">
+<meta property="og:description" content="Five deterministic deals, exact EV scoring, optimal ties count as correct. Same five deals worldwide. Free, no login.">
+<meta property="og:image" content="https://videopoker.iamthecasino.com/assets/logo.webp">
+<link rel="preload" href="styles.css" as="style">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%230b1120%22/><text x=%2250%22 y=%2274%22 font-size=%2262%22 text-anchor=%22middle%22>🎰</text></svg>">
+<link rel="canonical" href="https://videopoker.iamthecasino.com/daily.html">
+<link rel="alternate" hreflang="en" href="https://videopoker.iamthecasino.com/daily.html">
+<link rel="alternate" hreflang="zh-Hant" href="https://videopoker.iamthecasino.com/tw/daily.html">
+<link rel="alternate" hreflang="x-default" href="https://videopoker.iamthecasino.com/daily.html">
+</head>
+<body>
+
+<header class="site-header" role="banner">
+  <div class="header-inner">
+    <a href="index.html" class="brand" aria-label="Video Poker Lab Home">
+      <span class="brand-icon">🎴</span>
+      <span class="brand-text">Video Poker Lab</span>
+    </a>
+    <nav class="nav-tabs" role="tablist" aria-label="Main sections">
+      <a href="index.html" class="nav-tab" role="tab" aria-selected="false">Simulator</a>
+      <a href="guide.html" class="nav-tab" role="tab" aria-selected="false">Strategy &amp; Taboos</a>
+      <a href="batch.html" class="nav-tab" role="tab" aria-selected="false">Batch Lab</a>
+      <a href="daily.html" class="nav-tab active" role="tab" aria-selected="true">Daily Gauntlet</a>
+      <a href="about.html" class="nav-tab" role="tab" aria-selected="false">About</a>
+    </nav>
+    <div class="lang-switch" role="group" aria-label="Language">
+      <a href="daily.html" class="lang-btn active" aria-pressed="true">EN</a>
+      <a href="tw/daily.html" class="lang-btn" aria-pressed="false">中</a>
+    </div>
+  </div>
+</header>
+
+<main class="main-content" role="main">
+  <div class="daily-wrap">
+
+    <header class="page-hero">
+      <h1 class="page-title" data-i18n="dailyTitle">UTC Daily Gauntlet</h1>
+      <p class="page-subtitle" data-i18n="dailySubtitle">Five tricky deals, curated deterministically from the UTC date. Same five deals worldwide. Exact EV scoring, ties count as optimal.</p>
+    </header>
+
+    <div class="daily-meta" aria-label="Daily gauntlet metadata">
+      <span class="pill"><span data-i18n="dailyDate">UTC date</span>: <strong id="daily-date">—</strong></span>
+      <span class="pill"><span data-i18n="dailyPreset">Today’s paytable</span>: <strong id="daily-preset">—</strong></span>
+      <span class="pill" data-i18n="dailyResets">Resets at 00:00 UTC</span>
+      <span class="pill" data-i18n="dailySame">Same deals for every player on this UTC date.</span>
+    </div>
+
+    <div class="daily-progress" aria-label="Daily progress">
+      <div class="daily-progress-top">
+        <span id="daily-progress-text">Deal 1 of 5</span>
+        <span id="daily-progress-pct">0%</span>
+      </div>
+      <div class="daily-progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" id="daily-progress-bar">
+        <div class="daily-progress-fill" id="daily-progress-fill"></div>
+      </div>
+    </div>
+
+    <section class="daily-stage" aria-labelledby="daily-stage-title">
+      <h2 id="daily-stage-title" class="section-title" style="font-size:1.1rem;margin-bottom:.35rem;" data-i18n="dailyTitle">UTC Daily Gauntlet</h2>
+      <p class="daily-hint" style="text-align:left;margin:0 0 1rem;" data-i18n="dailyInstruction">Pick the cards to hold, then lock in. No hint until scoring.</p>
+
+      <div class="card-row" id="daily-card-row" role="list" aria-label="Your five cards"></div>
+
+      <div class="daily-actions">
+        <button class="btn btn-primary" id="daily-lock" type="button" data-i18n="dailyLock">Lock In Hold</button>
+        <button class="btn btn-primary daily-hidden" id="daily-next" type="button" data-i18n="dailyNextDeal">Next deal</button>
+      </div>
+      <p class="daily-hint" id="daily-hint" data-i18n="dailyHoldHint">Click cards to hold or discard</p>
+
+      <div class="daily-result daily-hidden" id="daily-result" aria-live="polite">
+        <div class="daily-grade" id="daily-grade">—</div>
+        <div class="daily-result-grid" id="daily-result-grid">
+          <div class="daily-result-item">
+            <div class="daily-result-label" data-i18n="dailyYourHold">Your hold</div>
+            <div class="daily-result-value" id="daily-your-hold" style="font-size:.9rem;">—</div>
+          </div>
+          <div class="daily-result-item">
+            <div class="daily-result-label" data-i18n="dailyBestHold">Best hold</div>
+            <div class="daily-result-value" id="daily-best-hold" style="font-size:.9rem;">—</div>
+          </div>
+          <div class="daily-result-item">
+            <div class="daily-result-label" data-i18n="dailyYourEv">Your EV</div>
+            <div class="daily-result-value" id="daily-your-ev">—</div>
+          </div>
+          <div class="daily-result-item">
+            <div class="daily-result-label" data-i18n="dailyBestEv">Best EV</div>
+            <div class="daily-result-value" id="daily-best-ev">—</div>
+          </div>
+          <div class="daily-result-item">
+            <div class="daily-result-label" data-i18n="dailyLost">EV lost</div>
+            <div class="daily-result-value" id="daily-lost">—</div>
+          </div>
+        </div>
+        <div class="daily-tie-list" id="daily-tie-list"></div>
+        <div class="daily-why" id="daily-why"></div>
+      </div>
+    </section>
+
+    <section class="daily-summary daily-hidden" id="daily-summary" aria-labelledby="daily-summary-title" aria-live="polite">
+      <h3 id="daily-summary-title" data-i18n="dailySummaryTitle">Daily summary</h3>
+      <div class="daily-emojis" id="daily-emojis" aria-label="Deal grades">—</div>
+      <div class="daily-summary-stats" id="daily-summary-stats">
+        <div class="daily-result-item">
+          <div class="daily-result-label" data-i18n="dailyAccuracy">Accuracy</div>
+          <div class="daily-result-value" id="daily-accuracy">—</div>
+        </div>
+        <div class="daily-result-item">
+          <div class="daily-result-label" data-i18n="dailyTotalLost">Total EV lost</div>
+          <div class="daily-result-value" id="daily-total-lost">—</div>
+        </div>
+        <div class="daily-result-item">
+          <div class="daily-result-label" data-i18n="dailyOptimal">Optimal</div>
+          <div class="daily-result-value" id="daily-optimal-count">—</div>
+        </div>
+      </div>
+      <div class="daily-share">
+        <textarea id="daily-share-text" readonly aria-label="Share text"></textarea>
+        <button class="btn btn-secondary" id="daily-copy" type="button" data-i18n="dailyShare">Copy share text</button>
+        <button class="btn btn-secondary" id="daily-replay" type="button" data-i18n="dailyReplay">Replay</button>
+      </div>
+      <p class="daily-hint" style="text-align:left;margin-top:.5rem;" data-i18n="dailyShareHint">Share your result — the same five deals for everyone.</p>
+      <p class="daily-source"><a id="daily-practice" href="index.html" data-i18n="dailyPlaySim">Practice this paytable in the simulator</a></p>
+    </section>
+
+    <section class="daily-paytable" aria-labelledby="daily-paytable-title">
+      <h2 id="daily-paytable-title" class="section-title" style="font-size:1.1rem;margin-bottom:.5rem;" data-i18n="paytable">Paytable</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Hand</th>
+              <th>Pays (5 coins)</th>
+              <th>Combinations</th>
+              <th>Probability</th>
+              <th>Return</th>
+            </tr>
+          </thead>
+          <tbody id="daily-paytable-body"></tbody>
+          <tfoot>
+            <tr>
+              <td colspan="2">Total</td>
+              <td id="daily-paytable-combos">—</td>
+              <td>100%</td>
+              <td id="daily-paytable-rtp">—</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <p class="daily-source" id="daily-paytable-source"></p>
+    </section>
+
+    <section class="daily-bench" aria-labelledby="daily-bench-title">
+      <h3 id="daily-bench-title" data-i18n="dailyBenchmark">Warmed exact-solver timing</h3>
+      <p data-i18n="dailyBenchmarkNote">Measured on this device; browser and device dependent.</p>
+      <button class="btn btn-secondary" id="daily-bench-run" type="button" data-i18n="dailyBenchmarkRun">Run benchmark</button>
+      <div class="bench-out" id="daily-bench-out">—</div>
+    </section>
+
+  </div>
+</main>
+
+<footer class="site-footer" role="contentinfo">
+  <div class="footer-inner">
+    <nav class="footer-links" aria-label="Network sites">
+      <a href="https://iamthecasino.com/">I Am The Casino</a>
+      <span class="divider">|</span>
+      <a href="https://cruise.iamthecasino.com/">The Casino Cruiser</a>
+      <span class="divider">|</span>
+      <a href="https://options.iamthecasino.com/">Options Wizard</a>
+      <span class="divider">|</span>
+      <a href="https://blackjack.iamthecasino.com/">Blackjack Lab</a>
+      <span class="divider">|</span>
+      <a href="https://craps.iamthecasino.com/">Craps Lab</a>
+      <span class="divider">|</span>
+      <a href="https://baccarat.iamthecasino.com/">Baccarat Lab</a>
+      <span class="divider">|</span>
+      <a href="https://roulette.iamthecasino.com/">Roulette Lab</a>
+      <span class="divider">|</span>
+      <a href="https://slots.iamthecasino.com/">Slots Lab</a>
+    </nav>
+    <p class="footer-copyright">© 2026 Video Poker Lab</p>
+    <p class="footer-disclaimer"><strong>Disclaimer:</strong> Educational simulator only — not gambling advice. Video Poker has a fixed house edge; no strategy overcomes negative EV without +EV paytables or promotions. Play responsibly.</p>
+  </div>
+</footer>
+
+<script src="assets/vp-engine.js"></script>
+<script src="assets/vp-daily.js"></script>
+</body>
+</html>
